@@ -8,12 +8,14 @@
 static QString m_strAllSoftRootPath = QCoreApplication::applicationDirPath() + "\\";
 static QString m_strAllSoftGrabLogPath = m_strAllSoftRootPath + "Log\\";
 static QString m_strAllSoftGrabParamPath = m_strAllSoftRootPath + "Params\\";
+static QString m_strAllAlgorithmPath = m_strAllSoftRootPath + "AlgorithmHalcon\\";
 
 void static SetGlobalParamPath(QString AppRootPath)
 {
 	m_strAllSoftRootPath = AppRootPath + "\\";
 	m_strAllSoftGrabLogPath = m_strAllSoftRootPath + "Log\\";
 	m_strAllSoftGrabParamPath = m_strAllSoftRootPath + "Params\\";
+	m_strAllAlgorithmPath = m_strAllSoftRootPath + "AlgorithmHalcon\\";
 }
 
 static bool m_bAllThreadNeadRun = true;

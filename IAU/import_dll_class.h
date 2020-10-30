@@ -7,7 +7,6 @@
 
 #include "..\DealLogic\main_logic_tcp.h"
 
-#include "..\DealPantographAlgorithm\AlgorithmOperateModul.h"
 
 #include <QObject>
 #include <QLibrary>
@@ -27,7 +26,6 @@ public:
 
 	MainLogicTcp *m_pMainLogic = NULL;
 
-	AlgorithmOperateModul *m_pAlgorithmOperateModul = NULL;
 
 
 	static ImportDllClass *_instance;

@@ -10,6 +10,7 @@
 #include "single_image_show_modul.h"
 
 #include "password_form.h"
+#include "..\DealLogic\main_logic_tcp.h"
 
 class IAUMainForm : public QWidget
 {
@@ -31,30 +32,32 @@ private:
 	void __quitApp();
 	void __useNotepadShowLog(const QModelIndex &Index);
 	void __reportMsg(QString msg, int alamFlag);
+	void __reportTrainNum(QString strTrainNum);
 
 signals:
 	void mainFormClosedSignal();
 
 
 private:
-	QSystemTrayIcon *m_pSystemTrayIcon;
-	QSystemTrayIcon *pSystemTray;
-	PasswordForm *m_pPasswordForm;
-	QTableView *m_pTableView;
-	QStandardItemModel *m_pTableModel;
-	bool m_bIsCloseWindow;
+	QSystemTrayIcon *m_pSystemTrayIcon = NULL;
+	QSystemTrayIcon *pSystemTray = NULL;
+	PasswordForm *m_pPasswordForm = NULL;
+	QTableView *m_pTableView = NULL;
+	QStandardItemModel *m_pTableModel = NULL;
+	bool m_bIsCloseWindow = false;
+	MainLogicTcp *m_pMainLogic = NULL;
 
-	QPushButton *m_pSetBtn;
-	QPushButton *m_pSimuBtn;
-	QPushButton *m_pModelBtn;
-	QPushButton *m_pCalibBtn;
-	QLabel *m_pLabelTrainNum;
+	QPushButton *m_pSetBtn = NULL;
+	QPushButton *m_pSimuBtn = NULL;
+	QPushButton *m_pModelBtn = NULL;
+	QPushButton *m_pCalibBtn = NULL;
+	QLabel *m_pLabelTrainNum = NULL;
 
 	//begin 声明显示控件，根据实际列车弓的数量而定
-	SingleImageShowModul *m_pMP1_Front;
-	SingleImageShowModul *m_pMP1_Back;
-	SingleImageShowModul *m_pMP2_Front;
-	SingleImageShowModul *m_pMP2_Back;
+	SingleImageShowModul *m_pMP1_Front = NULL;
+	SingleImageShowModul *m_pMP1_Back = NULL;
+	SingleImageShowModul *m_pMP2_Front = NULL;
+	SingleImageShowModul *m_pMP2_Back = NULL;
 	//end
 
 

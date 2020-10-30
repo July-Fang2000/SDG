@@ -11,24 +11,10 @@
 
 IAUMainForm::IAUMainForm(QWidget *parent): QWidget(parent)
 {
-	m_pPasswordForm = NULL;
-	m_pSystemTrayIcon = NULL;
-	pSystemTray = NULL;
-	m_pTableView = NULL;
-	m_pTableModel = NULL;
-
-	m_pSetBtn = NULL;
-	m_pModelBtn = NULL;
-	m_pSimuBtn = NULL;
-	m_pCalibBtn = NULL;
-
-	m_pMP1_Front = NULL;
-	m_pMP1_Back = NULL;
-	m_pMP2_Front = NULL;
-	m_pMP2_Back = NULL;
-
-	m_bIsCloseWindow = false;
 	__setupUI();
+	__connectFuntion();
+	__reportMsg(QStringLiteral("软件初始化完成"), 0);
+
 }
 
 IAUMainForm::~IAUMainForm()
@@ -210,6 +196,7 @@ void IAUMainForm::__setupUI()
 	QVBoxLayout *m_pVBoxLayout = new QVBoxLayout();
 	QLabel *m_pLabelTrain = new QLabel();
 	m_pLabelTrainNum = new QLabel();
+	m_pLabelTrainNum->setAlignment(Qt::AlignLeft);
 	m_pLabelTrain->setText(QStringLiteral("过车流水号："));
 	m_pLabelFont->setBold(true);
 	m_pLabelFont->setPixelSize(20);
@@ -218,6 +205,9 @@ void IAUMainForm::__setupUI()
 	QHBoxLayout *m_pTrainLabelLayout = new QHBoxLayout();
 	m_pTrainLabelLayout->addWidget(m_pLabelTrain);
 	m_pTrainLabelLayout->addWidget(m_pLabelTrainNum);
+	m_pTrainLabelLayout->setStretchFactor(m_pLabelTrain, 1);
+	m_pTrainLabelLayout->setStretchFactor(m_pLabelTrainNum, 100);
+
 	m_pVBoxLayout->addLayout(m_pTrainLabelLayout);
 	m_pVBoxLayout->addWidget(m_pTableView);
 	m_pVBoxLayout->addLayout(m_pGLayout);
@@ -252,9 +242,6 @@ void IAUMainForm::__setupUI()
 	QFont m_Font = this->font();
 	m_Font.setPixelSize(15);
 	this->setFont(m_Font);
-
-	__connectFuntion();
-	__reportMsg(QStringLiteral("软件初始化完成"), 0);
 
 }
 
@@ -301,7 +288,10 @@ void IAUMainForm::__reportMsg(QString msg, int alamFlag)
 void IAUMainForm::__connectFuntion()
 {
 	connect(m_pTableView, SIGNAL(doubleClicked(const QModelIndex &)), this, SLOT(__useNotepadShowLog(const QModelIndex &)));
-
+	m_pMainLogic = ImportDllClass::GetInstance()->m_pMainLogic;
+	connect(m_pMainLogic, SIGNAL(mainLogicSendMsg(QString, int)), this, SLOT(__reportMsg(QString, int)));
+	connect(m_pMainLogic, SIGNAL(mainLogicSendTrainNum(QString)), this, SLOT(__reportTrainNum(QString)));
+	m_pMainLogic->initialConnection();
 
 }
 
@@ -411,4 +401,10 @@ QString IAUMainForm::__getAppVersion()
 
 	return QString::fromStdString(r);
 
+}
+
+void IAUMainForm::__reportTrainNum(QString strTrainNum)
+{
+	m_pLabelTrainNum->setText(strTrainNum);
+	
 }

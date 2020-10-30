@@ -2,6 +2,7 @@
 
 #include "deallogic_global.h"
 #include "tcp_logic.h"
+#include "..\DealPantographAlgorithm\AlgorithmOperateModul.h"
 
 
 #include <QObject>
@@ -19,11 +20,18 @@ public:
 
 	private slots:
 	void mainLogicRun(QByteArray bytes);
-
+	void simulateTrigger(QString trainNumber);
 
 signals:
 	void mainLogicSendMsg(QString msg, int msgFlag);
+	void mainLogicSendTrainNum(QString strTrainNum);
 
+private:
+	void runImageLogic(QString strTrainNumber, int controlStationFlag);
+	void startAlgorithm(QString strTrainNumber, QVector<float> &resultData);
+
+private:
+	AlgorithmOperateModul *m_pAlgorithm = NULL;
 
 public:
 	static MainLogicTcp *_instance;

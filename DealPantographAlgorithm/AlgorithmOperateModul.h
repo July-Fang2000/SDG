@@ -3,6 +3,11 @@
 #include"dealpantographalgorithm_global.h"
 #include <QObject>
 #include <QVector>
+#include <HalconCpp.h>
+#include <HDevEngineCpp.h>
+
+using namespace HalconCpp;
+using namespace HDevEngineCpp;
 
 class DEALPANTOGRAPHALGORITHM_EXPORT AlgorithmOperateModul : public QObject
 {
@@ -14,16 +19,28 @@ public:
 
 public:
 	//算法进入的唯一接口，传入为图像路径，传出为检测结果
-	virtual void runAlgorithmCallBack(QString imageFLPath,QString imageFRPath,QString imageFCPath,
-		QString imageBLPath, QString imageBRPath, QString imageBCPath, QVector<float> &resultDate);
+	virtual void runAlgorithmCallBack(QString imageFL0Path,QString imageFR0Path,QString imageFC0Path,
+		QString imageBL0Path, QString imageBR0Path, QString imageBC0Path, QString imageFL1Path, 
+		QString imageFR1Path, QString imageFC1Path,QString imageBL1Path, QString imageBR1Path, 
+		QString imageBC1Path, QVector<float> &resultDate);
 
 private:
-	void run_FL_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FR_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FC_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BL_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BR_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BC_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FL_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FR_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FC_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_BL_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_BR_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_BC_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FL_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FR_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FC_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_BL_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_BR_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_BC_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+
+private:
+	HDevProgram *m_pHProgram = NULL;
+	HDevProcedure *m_pProcedure = NULL;
 
 public:
 	static AlgorithmOperateModul *_instance;

@@ -21,6 +21,17 @@ ImportDllClass::ImportDllClass()
 		}
 	}
 
+	typedef AlgorithmOperateModul* (*AlgorithmOperateModulFun)();
+	QLibrary *DealPantographAlgDll = new QLibrary("DealPantographAlgorithm");
+	if (DealPantographAlgDll->load())
+	{
+		AlgorithmOperateModulFun algorithmOperateModulFun = (AlgorithmOperateModulFun)DealPantographAlgDll->resolve("getAlgorithmInstance");
+		if (algorithmOperateModulFun)
+		{
+			m_pAlgorithmOperateModul = algorithmOperateModulFun();
+		}
+	}
+
 }
 ImportDllClass::~ImportDllClass()
 {
