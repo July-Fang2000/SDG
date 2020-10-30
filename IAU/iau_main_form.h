@@ -11,6 +11,7 @@
 
 #include "password_form.h"
 #include "..\DealLogic\main_logic_tcp.h"
+#include "simulate_trigger_ui.h"
 
 class IAUMainForm : public QWidget
 {
@@ -33,9 +34,7 @@ private:
 	void __useNotepadShowLog(const QModelIndex &Index);
 	void __reportMsg(QString msg, int alamFlag);
 	void __reportTrainNum(QString strTrainNum);
-
-signals:
-	void mainFormClosedSignal();
+	void __simulateBtnClicked();
 
 
 private:
@@ -46,6 +45,7 @@ private:
 	QStandardItemModel *m_pTableModel = NULL;
 	bool m_bIsCloseWindow = false;
 	MainLogicTcp *m_pMainLogic = NULL;
+	SimulateTriggerUI *m_pSimulateUI = NULL;
 
 	QPushButton *m_pSetBtn = NULL;
 	QPushButton *m_pSimuBtn = NULL;

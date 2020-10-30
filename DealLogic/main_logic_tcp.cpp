@@ -124,6 +124,12 @@ void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &result
 
 }
 
+void MainLogicTcp::simulateTrigger(QString strTrainNumber)
+{
+	QVector<float> resultData(20, -1000);
+	strTrainNumber = "simulate\\" + strTrainNumber;
+	startAlgorithm(strTrainNumber, resultData);
+}
 
 
 MainLogicTcp* MainLogicTcp::_instance = NULL;

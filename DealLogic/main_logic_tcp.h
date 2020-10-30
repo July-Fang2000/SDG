@@ -17,10 +17,10 @@ public:
 	~MainLogicTcp();
 
 	virtual void initialConnection();
+	virtual void simulateTrigger(QString trainNumber);
 
 	private slots:
 	void mainLogicRun(QByteArray bytes);
-	void simulateTrigger(QString trainNumber);
 
 signals:
 	void mainLogicSendMsg(QString msg, int msgFlag);

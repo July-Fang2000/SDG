@@ -97,6 +97,11 @@ IAUMainForm::~IAUMainForm()
 	}
 	m_pMP2_Back = NULL;
 
+	if (NULL != m_pSimulateUI)
+	{
+		delete m_pSimulateUI;
+	}
+	m_pSimulateUI = NULL;
 
 }
 
@@ -292,6 +297,7 @@ void IAUMainForm::__connectFuntion()
 	connect(m_pMainLogic, SIGNAL(mainLogicSendMsg(QString, int)), this, SLOT(__reportMsg(QString, int)));
 	connect(m_pMainLogic, SIGNAL(mainLogicSendTrainNum(QString)), this, SLOT(__reportTrainNum(QString)));
 	m_pMainLogic->initialConnection();
+	connect(m_pSimuBtn, SIGNAL(clicked()), this, SLOT(__simulateBtnClicked()));
 
 }
 
@@ -353,7 +359,11 @@ void IAUMainForm::closeEvent(QCloseEvent *event)
 	if (m_bIsCloseWindow)
 	{
 		m_bAllThreadNeadRun = false;
-		emit mainFormClosedSignal();
+		if (NULL != m_pSimulateUI)
+		{
+			delete m_pSimulateUI;
+		}
+		m_pSimulateUI = NULL;
 		event->accept();
 	}
 	else
@@ -407,4 +417,11 @@ void IAUMainForm::__reportTrainNum(QString strTrainNum)
 {
 	m_pLabelTrainNum->setText(strTrainNum);
 	
+}
+
+void IAUMainForm::__simulateBtnClicked()
+{
+	m_pSimulateUI =  SimulateTriggerUI::getInstance();
+	m_pSimulateUI->showNormal();
+	m_pSimulateUI->activateWindow();
 }

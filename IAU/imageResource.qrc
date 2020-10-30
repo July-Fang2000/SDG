@@ -3,5 +3,6 @@
         <file>image/password_i.ico</file>
         <file>image/yunda.ico</file>
         <file>image/yunda.png</file>
+        <file>image/simu.net.ico</file>
     </qresource>
 </RCC>

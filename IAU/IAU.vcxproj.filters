@@ -97,6 +97,15 @@
     <ClCompile Include="GeneratedFiles\qrc_imageResource.cpp">
       <Filter>Generated Files</Filter>
     </ClCompile>
+    <ClCompile Include="GeneratedFiles\Debug\moc_simulate_trigger_ui.cpp">
+      <Filter>Generated Files\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="GeneratedFiles\Release\moc_simulate_trigger_ui.cpp">
+      <Filter>Generated Files\Release</Filter>
+    </ClCompile>
+    <ClCompile Include="simulate_trigger_ui.cpp">
+      <Filter>ChildUI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="iau_main_form.h">
@@ -116,6 +125,9 @@
     </CustomBuild>
     <CustomBuild Include="imageResource.qrc">
       <Filter>Resource Files</Filter>
+    </CustomBuild>
+    <CustomBuild Include="simulate_trigger_ui.h">
+      <Filter>ChildUI</Filter>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
