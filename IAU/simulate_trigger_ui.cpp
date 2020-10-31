@@ -82,6 +82,10 @@ void SimulateTriggerUI::__setupUI()
 	m_pCircleBtn->setText(QStringLiteral("Ñ­»·Ö´ÐÐ"));
 	m_pVRightLayout->addWidget(m_pCircleBtn);
 	m_pVRightLayout->addSpacing(1000);
+	m_pStopBtn = new QPushButton();
+	m_pStopBtn->setText(QStringLiteral("Í£  Ö¹"));
+	m_pVRightLayout->addWidget(m_pStopBtn);
+	m_pVRightLayout->addSpacing(1000);
 	m_pHLayout->addLayout(m_pVLeftLayout);
 	m_pHLayout->addLayout(m_pVRightLayout);
 	this->setLayout(m_pHLayout);

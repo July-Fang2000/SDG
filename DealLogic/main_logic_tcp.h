@@ -30,7 +30,8 @@ signals:
 private:
 	void runImageLogic(QString strTrainNumber, int controlStationFlag);
 	void startAlgorithm(QString strTrainNumber, QVector<float> &resultData);
-	void dataIntegrateAndImageShow(QString strTrainNumber,QVector<float> resultData);
+	void dataIntegrateAndImageShow(QString strTrainNumber,QVector<float> &resultData);
+	void writeDataToDatabase(QVector<float> resultData);
 
 private:
 	AlgorithmOperateModul *m_pAlgorithm = NULL;

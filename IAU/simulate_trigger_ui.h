@@ -36,6 +36,7 @@ private:
 	QPushButton *m_pOnceBtn = NULL;
 	QPushButton *m_pContinousBtn = NULL;
 	QPushButton *m_pCircleBtn = NULL;
+	QPushButton *m_pStopBtn = NULL;
 
 	static SimulateTriggerUI *_instance;
 

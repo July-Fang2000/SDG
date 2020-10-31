@@ -6,6 +6,7 @@ ImportDllClass::ImportDllClass()
 {
 	typedef IniHelper* (*IniHelperFun)();
 	typedef LogHelper* (*LogHelperFun)();
+	typedef MySqlHelper* (*MySqlHelperFun)();
 	QLibrary *DealFileDll = new QLibrary("DealFile.dll");
 	if (DealFileDll->load())
 	{
@@ -18,6 +19,11 @@ ImportDllClass::ImportDllClass()
 		if (logHelperFun)
 		{
 			m_pLogHelper = logHelperFun();
+		}
+		MySqlHelperFun mysqlHelperFun = (MySqlHelperFun)DealFileDll->resolve("MySqlInstance");
+		if (mysqlHelperFun)
+		{
+			m_pMySqlHelper = mysqlHelperFun();
 		}
 	}
 

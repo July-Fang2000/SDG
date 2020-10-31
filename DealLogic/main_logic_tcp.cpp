@@ -2,6 +2,7 @@
 #include "..\DealFile\ini_helper.h"
 #include "import_dll_class.h"
 #include "..\DealCommon\path_define_file.h"
+#include "..\DealFile\mysql_helper.h"
 
 #include <QThread>
 #include <QtConcurrent\QtConcurrent>
@@ -125,6 +126,8 @@ void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &result
 
 	dataIntegrateAndImageShow(strTrainNumber, resultData);
 
+	writeDataToDatabase(resultData);
+
 }
 
 void MainLogicTcp::simulateTrigger(QString strTrainNumber)
@@ -137,7 +140,7 @@ void MainLogicTcp::simulateTrigger(QString strTrainNumber)
 	startAlgorithm(strTrainNumber, resultData);
 }
 
-void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<float> resultData)
+void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<float> &resultData)
 {
 
 #pragma region 将碳滑板厚度小的数值放在前面，方便后续进行数据处理
@@ -225,6 +228,24 @@ void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<flo
 	mainLogicShowImage(strBackCenter1, strBackLeft1, strBackRight1, 4);
 
 #pragma endregion
+
+}
+
+void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
+{
+	MySqlHelper *mysqlHelper = ImportDllClass::GetInstance()->m_pMySqlHelper;
+	if (mysqlHelper->openSql())
+	{
+		emit mainLogicSendMsg(QStringLiteral("数据库打开成功！"), 0);
+	}
+	else
+	{
+		emit mainLogicSendMsg(QStringLiteral("数据库打开失败！"), 1);
+	}
+
+
+
+
 
 }
 
