@@ -25,10 +25,12 @@ public:
 signals:
 	void mainLogicSendMsg(QString msg, int msgFlag);
 	void mainLogicSendTrainNum(QString strTrainNum);
+	void mainLogicShowImage(QString image1, QString image2, QString image3, int flag);
 
 private:
 	void runImageLogic(QString strTrainNumber, int controlStationFlag);
 	void startAlgorithm(QString strTrainNumber, QVector<float> &resultData);
+	void dataIntegrateAndImageShow(QString strTrainNumber,QVector<float> resultData);
 
 private:
 	AlgorithmOperateModul *m_pAlgorithm = NULL;

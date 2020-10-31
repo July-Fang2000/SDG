@@ -287,7 +287,7 @@ void IAUMainForm::__reportMsg(QString msg, int alamFlag)
 	m_pTableView->scrollToBottom();
 	LogHelper *logHelper = ImportDllClass::GetInstance()->m_pLogHelper;
 	logHelper->writeError("Logic", msg);
-
+	qApp->processEvents();
 }
 
 void IAUMainForm::__connectFuntion()
@@ -296,6 +296,7 @@ void IAUMainForm::__connectFuntion()
 	m_pMainLogic = ImportDllClass::GetInstance()->m_pMainLogic;
 	connect(m_pMainLogic, SIGNAL(mainLogicSendMsg(QString, int)), this, SLOT(__reportMsg(QString, int)));
 	connect(m_pMainLogic, SIGNAL(mainLogicSendTrainNum(QString)), this, SLOT(__reportTrainNum(QString)));
+	connect(m_pMainLogic, SIGNAL(mainLogicShowImage(QString, QString, QString, int)), this, SLOT(__showAlgorithmImage(QString, QString, QString, int)));
 	m_pMainLogic->initialConnection();
 	connect(m_pSimuBtn, SIGNAL(clicked()), this, SLOT(__simulateBtnClicked()));
 
@@ -416,7 +417,7 @@ QString IAUMainForm::__getAppVersion()
 void IAUMainForm::__reportTrainNum(QString strTrainNum)
 {
 	m_pLabelTrainNum->setText(strTrainNum);
-	
+	qApp->processEvents();
 }
 
 void IAUMainForm::__simulateBtnClicked()
@@ -424,4 +425,26 @@ void IAUMainForm::__simulateBtnClicked()
 	m_pSimulateUI =  SimulateTriggerUI::getInstance();
 	m_pSimulateUI->showNormal();
 	m_pSimulateUI->activateWindow();
+	m_pSimulateUI->getAllSimuData();
+
+}
+
+void IAUMainForm::__showAlgorithmImage(QString image1, QString image2, QString image3, int flag)
+{
+	switch (flag)
+	{
+	case 1:
+		m_pMP1_Front->showImage(image1, image2, image3);
+		break;
+	case 2:
+		m_pMP1_Back->showImage(image1, image2, image3);
+		break;
+	case 3:
+		m_pMP2_Front->showImage(image1, image2, image3);
+		break;
+	case 4:
+		m_pMP2_Back->showImage(image1, image2, image3);
+		break;
+	}
+	qApp->processEvents();
 }

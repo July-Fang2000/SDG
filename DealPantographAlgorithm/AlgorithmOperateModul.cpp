@@ -12,6 +12,7 @@ AlgorithmOperateModul::AlgorithmOperateModul(QObject *parent): QObject(parent)
 
 	m_pProcedure = new HDevProcedure();
 	m_pHProgram = new HDevProgram();
+	m_pLogHelper = ImportDllClass::GetInstance()->m_pLogHelper;
 }
 
 AlgorithmOperateModul::~AlgorithmOperateModul()
@@ -39,73 +40,73 @@ void AlgorithmOperateModul::runAlgorithmCallBack(QString imageFL0Path, QString i
 	{
 		run_FL_0_AlgorithmCallBack(imageFL0Path, resultDate);
 	}
-	catch (...){}
+	catch (...){ m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FL_0执行出错")); }
 
 	try
 	{
 		run_FR_0_AlgorithmCallBack(imageFR0Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FR_0执行出错")); }
 
 	try
 	{
 		run_FC_0_AlgorithmCallBack(imageFC0Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FC_0执行出错")); }
 
 	try
 	{
 		run_BL_0_AlgorithmCallBack(imageBL0Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BL_0执行出错")); }
 
 	try
 	{
 		run_BR_0_AlgorithmCallBack(imageBR0Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BR_0执行出错")); }
 
 	try
 	{
 		run_BC_0_AlgorithmCallBack(imageBC0Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BC_0执行出错")); }
 
 	try
 	{
-		run_FL_0_AlgorithmCallBack(imageFL1Path, resultDate);
+		run_FL_1_AlgorithmCallBack(imageFL1Path, resultDate);
 	}
-	catch (...){}
+	catch (...){ m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FL_1执行出错")); }
 
 	try
 	{
-		run_FR_0_AlgorithmCallBack(imageFR1Path, resultDate);
+		run_FR_1_AlgorithmCallBack(imageFR1Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FR_1执行出错")); }
 
 	try
 	{
-		run_FC_0_AlgorithmCallBack(imageFC1Path, resultDate);
+		run_FC_1_AlgorithmCallBack(imageFC1Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FC_1执行出错")); }
 
 	try
 	{
-		run_BL_0_AlgorithmCallBack(imageBL1Path, resultDate);
+		run_BL_1_AlgorithmCallBack(imageBL1Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BL_1执行出错")); }
 
 	try
 	{
-		run_BR_0_AlgorithmCallBack(imageBR1Path, resultDate);
+		run_BR_1_AlgorithmCallBack(imageBR1Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BR_1执行出错")); }
 
 	try
 	{
-		run_BC_0_AlgorithmCallBack(imageBC1Path, resultDate);
+		run_BC_1_AlgorithmCallBack(imageBC1Path, resultDate);
 	}
-	catch (...) {}
+	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BC_1执行出错")); }
 
 }
 
@@ -122,6 +123,7 @@ void AlgorithmOperateModul::run_FL_0_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "front_left_0.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -137,7 +139,7 @@ void AlgorithmOperateModul::run_FL_0_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length()-2; i++)
+	for (int i = 0; i < strList.length()-1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -172,6 +174,7 @@ void AlgorithmOperateModul::run_FR_0_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "front_right_0.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -187,7 +190,7 @@ void AlgorithmOperateModul::run_FR_0_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -221,6 +224,7 @@ void AlgorithmOperateModul::run_FC_0_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "front_center_0.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -242,7 +246,7 @@ void AlgorithmOperateModul::run_FC_0_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -276,6 +280,7 @@ void AlgorithmOperateModul::run_BL_0_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "back_left_0.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -291,7 +296,7 @@ void AlgorithmOperateModul::run_BL_0_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -327,6 +332,7 @@ void AlgorithmOperateModul::run_BR_0_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "back_right_0.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -342,7 +348,7 @@ void AlgorithmOperateModul::run_BR_0_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -378,6 +384,7 @@ void AlgorithmOperateModul::run_BC_0_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "back_center_0.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -399,7 +406,7 @@ void AlgorithmOperateModul::run_BC_0_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -434,6 +441,7 @@ void AlgorithmOperateModul::run_FL_1_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "front_left_1.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -449,7 +457,7 @@ void AlgorithmOperateModul::run_FL_1_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -484,6 +492,7 @@ void AlgorithmOperateModul::run_FR_1_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "front_right_1.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -499,7 +508,7 @@ void AlgorithmOperateModul::run_FR_1_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -533,6 +542,7 @@ void AlgorithmOperateModul::run_FC_1_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "front_center_1.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -554,7 +564,7 @@ void AlgorithmOperateModul::run_FC_1_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -588,6 +598,7 @@ void AlgorithmOperateModul::run_BL_1_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "back_left_1.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -603,7 +614,7 @@ void AlgorithmOperateModul::run_BL_1_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -637,6 +648,7 @@ void AlgorithmOperateModul::run_BR_1_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "back_right_1.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -652,7 +664,7 @@ void AlgorithmOperateModul::run_BR_1_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}
@@ -686,6 +698,7 @@ void AlgorithmOperateModul::run_BC_1_AlgorithmCallBack(QString imagePath, QVecto
 	GenEmptyObj(&srcImage);
 	ReadImage(&srcImage, imagePath.toStdString().c_str());
 	QString strPath = m_strAllAlgorithmPath + "back_center_1.hdev";
+	strPath.replace("/", "\\");
 	m_pHProgram->LoadProgram(strPath.toStdString().c_str());
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
@@ -707,7 +720,7 @@ void AlgorithmOperateModul::run_BC_1_AlgorithmCallBack(QString imagePath, QVecto
 	strList[strList.length() - 3] = "RES";
 	QString strSavePath = "";
 	QString strSaveFolder = "";
-	for (int i = 0; i < strList.length() - 2; i++)
+	for (int i = 0; i < strList.length() - 1; i++)
 	{
 		strSaveFolder += strList[i] + "\\";
 	}

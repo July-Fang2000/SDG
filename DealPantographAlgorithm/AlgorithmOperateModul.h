@@ -5,6 +5,7 @@
 #include <QVector>
 #include <HalconCpp.h>
 #include <HDevEngineCpp.h>
+#include "..\DealFile\log_helper.h"
 
 using namespace HalconCpp;
 using namespace HDevEngineCpp;
@@ -41,6 +42,7 @@ private:
 private:
 	HDevProgram *m_pHProgram = NULL;
 	HDevProcedure *m_pProcedure = NULL;
+	LogHelper *m_pLogHelper = NULL;
 
 public:
 	static AlgorithmOperateModul *_instance;

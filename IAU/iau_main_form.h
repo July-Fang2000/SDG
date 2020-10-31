@@ -35,6 +35,7 @@ private:
 	void __reportMsg(QString msg, int alamFlag);
 	void __reportTrainNum(QString strTrainNum);
 	void __simulateBtnClicked();
+	void __showAlgorithmImage(QString image1, QString image2, QString image3, int flag);
 
 
 private:

@@ -79,7 +79,6 @@ void MainLogicTcp::mainLogicRun(QByteArray bytes)
 		case 1:
 			//收到设备端发送的离车信号，1+过车流水号+车号+主控端
 			emit mainLogicSendTrainNum(strDataList[1]);
-			emit mainLogicSendMsg(QStringLiteral("启动算法进行计算"), 0);
 			runImageLogic(strDataList[1], strDataList[3].toInt());
 
 			break;
@@ -92,9 +91,10 @@ void MainLogicTcp::mainLogicRun(QByteArray bytes)
 
 void MainLogicTcp::runImageLogic(QString strTrainNumber, int controlStationFlag)
 {
+	QString strTemp = QStringLiteral("获得流水号：") + strTrainNumber + QStringLiteral("，") + QStringLiteral("启动算法");
+	emit mainLogicSendMsg(strTemp, 0);
 	QVector<float> resultData(20, -1000);
 	startAlgorithm(strTrainNumber, resultData);
-
 }
 
 void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &resultData)
@@ -102,6 +102,7 @@ void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &result
 	IniHelper *iniHelper = ImportDllClass::GetInstance()->m_pIniHelper;
 	QString strRootPath = iniHelper->readIniStr("system", "image_root_path", m_strAllSoftGrabParamPath + "LogicParam\\SystemParam.ini");
 	QString strImagePath = strRootPath + strTrainNumber + "\\IMG\\";
+	strImagePath.replace("/", "\\");
 
 	QString strFrontLeft0   = strImagePath + "0\\front_left.jpg";
 	QString strFrontRight0  = strImagePath + "0\\front_right.jpg";
@@ -122,15 +123,110 @@ void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &result
 		strBackRight0, strBackCenter0, strFrontLeft1, strFrontRight1, strFrontCenter1, strBackLeft1,
 		strBackRight1, strBackCenter1, resultData);
 
+	dataIntegrateAndImageShow(strTrainNumber, resultData);
+
 }
 
 void MainLogicTcp::simulateTrigger(QString strTrainNumber)
 {
+	emit mainLogicSendTrainNum(strTrainNumber);
+	QString strTemp = QStringLiteral("获得流水号：") + strTrainNumber + QStringLiteral("，") + QStringLiteral("启动算法");
+	emit mainLogicSendMsg(strTemp, 0);
 	QVector<float> resultData(20, -1000);
 	strTrainNumber = "simulate\\" + strTrainNumber;
 	startAlgorithm(strTrainNumber, resultData);
 }
 
+void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<float> resultData)
+{
+
+#pragma region 将碳滑板厚度小的数值放在前面，方便后续进行数据处理
+
+	if (resultData[0] > resultData[1])
+	{
+		float temp = 0;
+		temp = resultData[0];
+		resultData[0] = resultData[1];
+		resultData[1] = temp;
+	}
+
+	if (resultData[5] > resultData[6])
+	{
+		float temp = 0;
+		temp = resultData[5];
+		resultData[5] = resultData[6];
+		resultData[6] = temp;
+	}
+
+	if (resultData[10] > resultData[11])
+	{
+		float temp = 0;
+		temp = resultData[10];
+		resultData[10] = resultData[11];
+		resultData[11] = temp;
+	}
+
+	if (resultData[15] > resultData[16])
+	{
+		float temp = 0;
+		temp = resultData[15];
+		resultData[15] = resultData[16];
+		resultData[16] = temp;
+	}
+#pragma endregion
+
+#pragma region 将数据打印在窗口
+	emit mainLogicSendMsg(QStringLiteral("*************MP1_FRONT************"), 0);
+	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[0],'f',2), 0);
+	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[2], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[3] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[4] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("*************MP1_BACK*************"), 0);
+	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[5], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[7], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[8] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[9] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("*************MP2_FRONT************"), 0);
+	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[10], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[12], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[13] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[14] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("*************MP2_BACK*************"), 0);
+	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[15], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[17], 'f', 2), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[18] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[19] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+#pragma endregion
+
+#pragma region 显示图像
+	IniHelper *iniHelper = ImportDllClass::GetInstance()->m_pIniHelper;
+	QString strRootPath = iniHelper->readIniStr("system", "image_root_path", m_strAllSoftGrabParamPath + "LogicParam\\SystemParam.ini");
+	QString strImagePath = strRootPath + strTrainNumber + "\\RES\\";
+	strImagePath.replace("/", "\\");
+
+	QString strFrontLeft0 = strImagePath + "0\\front_left.jpg";
+	QString strFrontRight0 = strImagePath + "0\\front_right.jpg";
+	QString strFrontCenter0 = strImagePath + "0\\front_center.jpg";
+	QString strBackLeft0 = strImagePath + "0\\back_left.jpg";
+	QString strBackRight0 = strImagePath + "0\\back_right.jpg";
+	QString strBackCenter0 = strImagePath + "0\\back_center.jpg";
+
+
+	QString strFrontLeft1 = strImagePath + "1\\front_left.jpg";
+	QString strFrontRight1 = strImagePath + "1\\front_right.jpg";
+	QString strFrontCenter1 = strImagePath + "1\\front_center.jpg";
+	QString strBackLeft1 = strImagePath + "1\\back_left.jpg";
+	QString strBackRight1 = strImagePath + "1\\back_right.jpg";
+	QString strBackCenter1 = strImagePath + "1\\back_center.jpg";
+
+	mainLogicShowImage(strFrontCenter0, strFrontLeft0, strFrontRight0, 1);
+	mainLogicShowImage(strBackCenter0, strBackLeft0, strBackRight0, 2);
+	mainLogicShowImage(strFrontCenter1, strFrontLeft1, strFrontRight1, 3);
+	mainLogicShowImage(strBackCenter1, strBackLeft1, strBackRight1, 4);
+
+#pragma endregion
+
+}
 
 MainLogicTcp* MainLogicTcp::_instance = NULL;
 DEALLOGIC_EXPORT MainLogicTcp *getMainLogicInstance()

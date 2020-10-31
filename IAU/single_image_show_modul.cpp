@@ -70,8 +70,20 @@ void SingleImageShowModul::showImage(QString imageWholePath, QString imageLeftPa
 	{
 		m_pShowStateEdit->setStyleSheet("background-color:rgba(0,255,0,255)");
 	}
-
-
-
+	if ("" != imageWholePath)
+	{
+		QImage img(imageWholePath);
+		m_pWholeImgPicUI->showImage(img);
+	}
+	if ("" != imageLeftPath)
+	{
+		QImage img(imageLeftPath);
+		m_pLeftImgPicUI->showImage(img);
+	}
+	if ("" != imageRightPath)
+	{
+		QImage img(imageRightPath);
+		m_pRightImgPicUI->showImage(img);
+	}
 
 }
