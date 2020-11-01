@@ -5,7 +5,7 @@
 
 MySqlHelper::MySqlHelper()
 {
-	m_pModel = new QSqlTableModel();
+	m_pLogHelper = new LogHelper();
 }
 
 MySqlHelper::~MySqlHelper()
@@ -15,7 +15,6 @@ MySqlHelper::~MySqlHelper()
 		delete m_pModel;
 	}
 	m_pModel = NULL;
-
 
 
 }
@@ -36,11 +35,12 @@ bool MySqlHelper::openSql()
 		m_Database.setPassword(mySqlPassword);
 		if (m_Database.open())
 		{
+			m_pModel = new QSqlTableModel(this, m_Database);
 			return true;
 		}
 		else
 		{
-			qDebug() << m_Database.lastError().text() << endl;
+			m_pLogHelper->writeError("MySqlErr", m_Database.lastError().text());
 			return false;
 		}
 	}
@@ -52,26 +52,65 @@ bool MySqlHelper::openSql()
 
 bool MySqlHelper::writeSqlData(QString sheetName, QStringList key, QStringList value)
 {
+
+	if (NULL == m_pModel)
+	{
+		return false;
+	}
+	m_pModel->setTable(sheetName);
+	QSqlRecord m_record = m_pModel->record();
+	for (int i = 0; i < key.length(); i++)
+	{
+		m_record.setValue(key[i], value[i]);
+	}
+	m_pModel->insertRecord(-1, m_record);
+	if (m_pModel->submitAll())
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+
+}
+
+bool MySqlHelper::readSqlValue(QString key, QString &value)
+{
+	if (NULL == m_pModel)
+	{
+		return false;
+	}
 	try
 	{
-		m_pModel->setTable(sheetName);
-		QSqlRecord m_record = m_pModel->record();
-		for (int i = 0; i < key.length(); i++)
-		{
-			m_record.setValue(key[i], value[i]);
-		}
-		m_pModel->insertRecord(-1, m_record);
-		m_pModel->submitAll();
+		m_pModel->select();
+		int nCount = m_pModel->rowCount();
+		value = m_pModel->record(nCount-1).value(key).toString();
 		return true;
 	}
 	catch (...)
 	{
 		return false;
 	}
+
 }
-void MySqlHelper::closeSql()
+
+bool MySqlHelper::closeSql()
 {
-	m_Database.close();
+	try
+	{
+		m_Database.close();
+		if (NULL != m_pModel)
+		{
+			delete m_pModel;
+		}
+		m_pModel = NULL;
+		return true;
+	}
+	catch (...)
+	{
+		return false;
+	}
 }
 
 

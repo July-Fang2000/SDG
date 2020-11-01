@@ -28,13 +28,16 @@ signals:
 	void mainLogicShowImage(QString image1, QString image2, QString image3, int flag);
 
 private:
-	void runImageLogic(QString strTrainNumber, int controlStationFlag);
+	void runImageLogic();
 	void startAlgorithm(QString strTrainNumber, QVector<float> &resultData);
 	void dataIntegrateAndImageShow(QString strTrainNumber,QVector<float> &resultData);
 	void writeDataToDatabase(QVector<float> resultData);
 
 private:
 	AlgorithmOperateModul *m_pAlgorithm = NULL;
+	QString m_strTrainSerialNumber = "12341234123456";
+	QString m_strTrainNumber = "098099";
+	QString m_strControlFlag = "0";
 
 public:
 	static MainLogicTcp *_instance;

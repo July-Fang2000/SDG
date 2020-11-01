@@ -5,6 +5,7 @@
 #include <QtSql>
 #include <QSqlDriver>
 #include <QObject>
+#include "..\DealFile\log_helper.h"
 
 class DEALFILE_EXPORT MySqlHelper:QObject
 {
@@ -15,12 +16,14 @@ public:
 
 	virtual bool openSql();
 	virtual bool writeSqlData(QString sheetName, QStringList key, QStringList value);
-	virtual void closeSql();
+	virtual bool closeSql();
+	virtual bool readSqlValue(QString key, QString &value);
 
 
 private:
 	QSqlTableModel *m_pModel = NULL;
 	QSqlDatabase m_Database;
+	LogHelper *m_pLogHelper = NULL;
 
 
 public:

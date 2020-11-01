@@ -80,8 +80,10 @@ void MainLogicTcp::mainLogicRun(QByteArray bytes)
 		case 1:
 			//收到设备端发送的离车信号，1+过车流水号+车号+主控端
 			emit mainLogicSendTrainNum(strDataList[1]);
-			runImageLogic(strDataList[1], strDataList[3].toInt());
-
+			m_strTrainSerialNumber = strDataList[1];
+			m_strTrainNumber = strDataList[2];
+			m_strControlFlag = strDataList[3];
+			runImageLogic();
 			break;
 		case 2:
 			//其他信息
@@ -90,12 +92,14 @@ void MainLogicTcp::mainLogicRun(QByteArray bytes)
 	}
 }
 
-void MainLogicTcp::runImageLogic(QString strTrainNumber, int controlStationFlag)
+void MainLogicTcp::runImageLogic()
 {
-	QString strTemp = QStringLiteral("获得流水号：") + strTrainNumber + QStringLiteral("，") + QStringLiteral("启动算法");
+	QString strTemp = QStringLiteral("真实流水号：") + m_strTrainSerialNumber + QStringLiteral("，") + 
+		QStringLiteral("车号：") + m_strTrainNumber + QStringLiteral("，") + QStringLiteral("主控端号：") + 
+		m_strControlFlag + QStringLiteral("，") + QStringLiteral("启动算法。");
 	emit mainLogicSendMsg(strTemp, 0);
 	QVector<float> resultData(20, -1000);
-	startAlgorithm(strTrainNumber, resultData);
+	startAlgorithm(m_strTrainSerialNumber, resultData);
 }
 
 void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &resultData)
@@ -132,8 +136,12 @@ void MainLogicTcp::startAlgorithm(QString strTrainNumber, QVector<float> &result
 
 void MainLogicTcp::simulateTrigger(QString strTrainNumber)
 {
+	m_strTrainSerialNumber = strTrainNumber;
+	m_strTrainNumber = "098099";
+	m_strControlFlag = "0";
 	emit mainLogicSendTrainNum(strTrainNumber);
-	QString strTemp = QStringLiteral("获得流水号：") + strTrainNumber + QStringLiteral("，") + QStringLiteral("启动算法");
+	QString strTemp = QStringLiteral("模拟流水号：") + m_strTrainSerialNumber + QStringLiteral("，") +
+		QStringLiteral("车号：098099，主控端号：0，启动算法。");
 	emit mainLogicSendMsg(strTemp, 0);
 	QVector<float> resultData(20, -1000);
 	strTrainNumber = "simulate\\" + strTrainNumber;
@@ -182,23 +190,23 @@ void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<flo
 	emit mainLogicSendMsg(QStringLiteral("*************MP1_FRONT************"), 0);
 	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[0],'f',2), 0);
 	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[2], 'f', 2), 0);
-	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[3] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
-	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[4] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[3] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[4] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
 	emit mainLogicSendMsg(QStringLiteral("*************MP1_BACK*************"), 0);
 	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[5], 'f', 2), 0);
 	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[7], 'f', 2), 0);
-	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[8] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
-	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[9] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[8] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[9] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
 	emit mainLogicSendMsg(QStringLiteral("*************MP2_FRONT************"), 0);
 	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[10], 'f', 2), 0);
 	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[12], 'f', 2), 0);
-	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[13] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
-	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[14] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[13] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[14] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
 	emit mainLogicSendMsg(QStringLiteral("*************MP2_BACK*************"), 0);
 	emit mainLogicSendMsg(QStringLiteral("碳滑板最小厚度：") + QString::number(resultData[15], 'f', 2), 0);
 	emit mainLogicSendMsg(QStringLiteral("中  心  偏  移：") + QString::number(resultData[17], 'f', 2), 0);
-	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[18] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
-	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[19] == 0 ? QStringLiteral("异常") : QStringLiteral("正常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("左 侧 羊角状态：") + (resultData[18] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
+	emit mainLogicSendMsg(QStringLiteral("右 侧 羊角状态：") + (resultData[19] == 0 ? QStringLiteral("正常") : QStringLiteral("异常")), 0);
 #pragma endregion
 
 #pragma region 显示图像
@@ -237,6 +245,35 @@ void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
 	if (mysqlHelper->openSql())
 	{
 		emit mainLogicSendMsg(QStringLiteral("数据库打开成功！"), 0);
+		QStringList key, value;
+		key << "train_id" << "train_station" << "train_direction" << "mh_min" << "zxmax_value"
+			<< "tempmax_value" << "yj_flag" << "train_status" << "train_video"<<"train_data";
+		value << m_strTrainNumber << QStringLiteral("南站") << m_strControlFlag << "35" << "35" << "35" << "0" << "0" << "123456" << "123";
+		if (mysqlHelper->writeSqlData("train_info", key, value))
+		{
+			emit mainLogicSendMsg(QStringLiteral("train_info数据表写入成功！"), 0);
+			QString m_strTrainOnlyID = "";
+			mysqlHelper->readSqlValue("train_onlyid", m_strTrainOnlyID);
+			if ("" == m_strTrainOnlyID)
+			{
+				emit mainLogicSendMsg(QStringLiteral("train_onlyid读取失败！"), 1);
+			}
+
+		}
+		else
+		{
+			emit mainLogicSendMsg(QStringLiteral("train_info数据表写入失败！"), 1);
+		}
+
+
+		if (mysqlHelper->closeSql())
+		{
+			emit mainLogicSendMsg(QStringLiteral("数据库关闭！"), 0);
+		}
+		else
+		{
+			emit mainLogicSendMsg(QStringLiteral("数据库关闭失败！"), 1);
+		}
 	}
 	else
 	{
