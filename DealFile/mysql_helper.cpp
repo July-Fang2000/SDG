@@ -63,7 +63,10 @@ bool MySqlHelper::writeSqlData(QString sheetName, QStringList key, QStringList v
 	{
 		m_record.setValue(key[i], value[i]);
 	}
-	m_pModel->insertRecord(-1, m_record);
+	if (!m_pModel->insertRecord(-1, m_record))
+	{
+		return false;
+	}
 	if (m_pModel->submitAll())
 	{
 		return true;

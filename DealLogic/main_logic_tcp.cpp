@@ -184,6 +184,9 @@ void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<flo
 		resultData[15] = resultData[16];
 		resultData[16] = temp;
 	}
+
+
+
 #pragma endregion
 
 #pragma region 将数据打印在窗口
@@ -237,6 +240,123 @@ void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<flo
 
 #pragma endregion
 
+#pragma region 数据综合
+	mySqlTrainData.train_id = m_strTrainNumber;
+	mySqlTrainData.train_direction = m_strControlFlag;
+	QVector<float> vec1{ resultData[0], resultData[5], resultData[10], resultData[15] };
+	float mh_min = 1000;
+	for (int i = 0; i < vec1.size(); i++)
+	{
+		if (mh_min > vec1[i])
+		{
+			mh_min = vec1[i];
+		}
+	}
+	mySqlTrainData.mh_min = mh_min;
+
+	QVector<float> vec2{ resultData[2], resultData[7], resultData[12], resultData[17] };
+	float zxmax_value = -1000;
+	for (int i = 0; i < vec2.size(); i++)
+	{
+		if (zxmax_value < vec2[i])
+		{
+			zxmax_value = vec2[i];
+		}
+	}
+	mySqlTrainData.zxmax_value = zxmax_value;
+	mySqlTrainData.tempmax_value = 1;
+
+	QVector<float> vec3{ resultData[3], resultData[4], resultData[8], resultData[9],
+		resultData[13], resultData[14], resultData[18], resultData[19] };
+	int yj_flag = 0;
+	for (int i = 0; i < vec3.size(); i++)
+	{
+		if (1 == vec3[i])
+		{
+			yj_flag = 1;
+		}
+	}
+	mySqlTrainData.yj_flag = yj_flag;
+	int train_status = 0;
+	if (1 == yj_flag)
+	{
+		train_status = 1;
+	}
+	mySqlTrainData.train_status = train_status;
+
+	mySqlTrainData.onemh_value_2 = resultData[0];
+	mySqlTrainData.twomh_value_2 = resultData[5];
+	mySqlTrainData.onemh_value_3 = resultData[10];
+	mySqlTrainData.twomh_value_3 = resultData[15];
+
+	if (resultData[2]>resultData[7])
+	{
+		mySqlTrainData.zx_value_2 = resultData[2];
+	}
+	else
+	{
+		mySqlTrainData.zx_value_2 = resultData[7];
+	}
+
+	if (resultData[12]>resultData[17])
+	{
+		mySqlTrainData.zx_value_3 = resultData[12];
+	}
+	else
+	{
+		mySqlTrainData.zx_value_3 = resultData[17];
+	}
+
+	mySqlTrainData.temp_value_2 = 1;
+	mySqlTrainData.temp_value_3 = 1;
+
+	if (resultData[3] == 0 && resultData[8]==0)
+	{
+		mySqlTrainData.lyj_flag_2 = 0;
+	}
+	else
+	{
+		mySqlTrainData.lyj_flag_2 = 1;
+	}
+	if (resultData[4] == 0 && resultData[9] == 0)
+	{
+		mySqlTrainData.ryj_flag_2 = 0;
+	}
+	else
+	{
+		mySqlTrainData.ryj_flag_2 = 1;
+	}
+	if (resultData[13] == 0 && resultData[18] == 0)
+	{
+		mySqlTrainData.lyj_flag_3 = 0;
+	}
+	else
+	{
+		mySqlTrainData.lyj_flag_3 = 1;
+	}
+	if (resultData[14] == 0 && resultData[19] == 0)
+	{
+		mySqlTrainData.ryj_flag_3 = 0;
+	}
+	else
+	{
+		mySqlTrainData.ryj_flag_3 = 1;
+	}
+
+	QString strRoot = strTrainNumber + "\\RES\\";
+
+	mySqlTrainData.image_addr_2 = "\\" + strRoot + "0\\front_left.jpg;\\" + strRoot + "0\\front_right.jpg;\\"
+		+ strRoot + "0\\front_center.jpg;\\" + strRoot + "0\\back_left.jpg;\\" + strRoot + "0\\back_right.jpg;\\"
+		+ strRoot + "0\\back_center.jpg";
+	mySqlTrainData.image_addr_2.replace("\\", "/");
+
+	mySqlTrainData.image_addr_3 = "\\" + strRoot + "1\\front_left.jpg;\\" + strRoot + "1\\front_right.jpg;\\"
+		+ strRoot + "1\\front_center.jpg;\\" + strRoot + "1\\back_left.jpg;\\" + strRoot + "1\\back_right.jpg;\\"
+		+ strRoot + "1\\back_center.jpg";
+	mySqlTrainData.image_addr_3.replace("\\", "/");
+
+#pragma endregion
+
 }
 
 void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
@@ -247,8 +367,12 @@ void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
 		emit mainLogicSendMsg(QStringLiteral("数据库打开成功！"), 0);
 		QStringList key, value;
 		key << "train_id" << "train_station" << "train_direction" << "mh_min" << "zxmax_value"
-			<< "tempmax_value" << "yj_flag" << "train_status" << "train_video"<<"train_data";
-		value << m_strTrainNumber << QStringLiteral("南站") << m_strControlFlag << "35" << "35" << "35" << "0" << "0" << "123456" << "123";
+			<< "tempmax_value" << "yj_flag" << "train_status" << "train_video";
+		value << mySqlTrainData.train_id << mySqlTrainData.train_station << mySqlTrainData.train_direction << 
+			QString::number(mySqlTrainData.mh_min) << QString::number(mySqlTrainData.zxmax_value)<< 
+			QString::number(mySqlTrainData.tempmax_value) << QString::number(mySqlTrainData.yj_flag)<<
+			QString::number(mySqlTrainData.train_status) << mySqlTrainData.train_video;
+		
 		if (mysqlHelper->writeSqlData("train_info", key, value))
 		{
 			emit mainLogicSendMsg(QStringLiteral("train_info数据表写入成功！"), 0);
@@ -257,6 +381,66 @@ void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
 			if ("" == m_strTrainOnlyID)
 			{
 				emit mainLogicSendMsg(QStringLiteral("train_onlyid读取失败！"), 1);
+			}
+			else
+			{
+				key.clear(); value.clear();
+				key << "train_onlyid" << "g_num" << "onemh_value" << "twomh_value" << "zx_value" <<
+					"temp_value" << "ryj_flag" << "lyj_flag";
+				value << m_strTrainOnlyID << QString::number(mySqlTrainData.g_num_2) << QString::number(mySqlTrainData.onemh_value_2) <<
+					QString::number(mySqlTrainData.twomh_value_2) << QString::number(mySqlTrainData.zx_value_2) << QString::number(mySqlTrainData.temp_value_2)
+					<< QString::number(mySqlTrainData.ryj_flag_2) << QString::number(mySqlTrainData.lyj_flag_2);
+				if (mysqlHelper->writeSqlData("g_info", key, value))
+				{
+					emit mainLogicSendMsg(QStringLiteral("g_info数据表第一次写入成功！"), 0);
+				}
+				else
+				{
+					emit mainLogicSendMsg(QStringLiteral("g_info数据表第一次写入失败！"), 1);
+				}
+
+				key.clear(); value.clear();
+				key << "train_onlyid" << "g_num" << "onemh_value" << "twomh_value" << "zx_value" <<
+					"temp_value" << "ryj_flag" << "lyj_flag";
+				value << m_strTrainOnlyID << QString::number(mySqlTrainData.g_num_3) << QString::number(mySqlTrainData.onemh_value_3) <<
+					QString::number(mySqlTrainData.twomh_value_3) << QString::number(mySqlTrainData.zx_value_3) << QString::number(mySqlTrainData.temp_value_3)
+					<< QString::number(mySqlTrainData.ryj_flag_3) << QString::number(mySqlTrainData.lyj_flag_3);
+				if (mysqlHelper->writeSqlData("g_info", key, value))
+				{
+					emit mainLogicSendMsg(QStringLiteral("g_info数据表第二次写入成功！"), 0);
+				}
+				else
+				{
+					emit mainLogicSendMsg(QStringLiteral("g_info数据表第二次写入失败！"), 1);
+				}
+
+				key.clear(); value.clear();
+				key << "train_onlyid" << "g_num" << "image_type" << "image_addr";
+				value << m_strTrainOnlyID << QString::number(mySqlTrainData.g_num_2) << QString::number(mySqlTrainData.image_type_2) <<
+					mySqlTrainData.image_addr_2;
+				qDebug() << mySqlTrainData.image_addr_2 << endl;
+				if (mysqlHelper->writeSqlData("train_image", key, value))
+				{
+					emit mainLogicSendMsg(QStringLiteral("train_image数据表第一次写入成功！"), 0);
+				}
+				else
+				{
+					emit mainLogicSendMsg(QStringLiteral("train_image数据表第一次写入失败！"), 1);
+				}
+
+				key.clear(); value.clear();
+				key << "train_onlyid" << "g_num" << "image_type" << "image_addr";
+				value << m_strTrainOnlyID << QString::number(mySqlTrainData.g_num_3) << QString::number(mySqlTrainData.image_type_3) <<
+					mySqlTrainData.image_addr_3;
+				if (mysqlHelper->writeSqlData("train_image", key, value))
+				{
+					emit mainLogicSendMsg(QStringLiteral("train_image数据表第二次写入成功！"), 0);
+				}
+				else
+				{
+					emit mainLogicSendMsg(QStringLiteral("train_image数据表第二次写入失败！"), 1);
+				}
+
 			}
 
 		}

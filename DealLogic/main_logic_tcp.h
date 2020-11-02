@@ -39,6 +39,44 @@ private:
 	QString m_strTrainNumber = "098099";
 	QString m_strControlFlag = "0";
 
+private:
+	struct MySqlTrainData
+	{
+		QString train_id = "098099";
+		QString train_station = QStringLiteral("¹Ùºþ");
+		QString train_direction = "0";
+		float mh_min = -1000;
+		float zxmax_value = -1000;
+		float tempmax_value = -1000;
+		int yj_flag = 1;
+		int train_status = 1;
+		QString train_video = "12345678";
+
+		int g_num_2 = 2;
+		float onemh_value_2 = -1000;
+		float twomh_value_2 = -1000;
+		float zx_value_2 = -1000;
+		float temp_value_2 = -1000;
+		int ryj_flag_2 = 1;
+		int lyj_flag_2 = 1;
+
+		int image_type_2 = 0;
+		QString image_addr_2 = "123456";
+
+		int g_num_3 = 3;
+		float onemh_value_3 = -1000;
+		float twomh_value_3 = -1000;
+		float zx_value_3 = -1000;
+		float temp_value_3 = -1000;
+		int ryj_flag_3 = 1;
+		int lyj_flag_3 = 1;
+
+		int image_type_3 = 0;
+		QString image_addr_3 = "123456";
+
+	};
+	MySqlTrainData mySqlTrainData;
+
 public:
 	static MainLogicTcp *_instance;
 	TcpClient *m_pTcpClient;
