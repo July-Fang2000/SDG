@@ -2,6 +2,7 @@
 #include <QTabWidget>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QFileInfo>
 
 SingleImageShowModul::SingleImageShowModul(QString strFormName, QWidget *parent): QWidget(parent)
 {
@@ -62,7 +63,9 @@ void SingleImageShowModul::__setupUI()
 
 void SingleImageShowModul::showImage(QString imageWholePath, QString imageLeftPath, QString imageRightPath)
 {
-	if (""== imageWholePath || "" == imageLeftPath || "" == imageRightPath)
+	QFileInfo fileInfo1(imageWholePath), fileInfo2(imageLeftPath), fileInfo3(imageRightPath);
+	
+	if (!fileInfo1.isFile() || !fileInfo2.isFile() || !fileInfo3.isFile())
 	{
 		m_pShowStateEdit->setStyleSheet("background-color:rgba(255,0,0,255)");
 	}
@@ -70,20 +73,36 @@ void SingleImageShowModul::showImage(QString imageWholePath, QString imageLeftPa
 	{
 		m_pShowStateEdit->setStyleSheet("background-color:rgba(0,255,0,255)");
 	}
-	if ("" != imageWholePath)
+	if (fileInfo1.isFile())
 	{
 		QImage img(imageWholePath);
 		m_pWholeImgPicUI->showImage(img);
 	}
-	if ("" != imageLeftPath)
+	else
+	{
+		QImage img(100, 100, QImage::Format_Invalid);
+		m_pWholeImgPicUI->showImage(img);
+	}
+	if (fileInfo2.isFile())
 	{
 		QImage img(imageLeftPath);
 		m_pLeftImgPicUI->showImage(img);
 	}
-	if ("" != imageRightPath)
+	else
+	{
+		QImage img(100, 100, QImage::Format_Invalid);
+		m_pLeftImgPicUI->showImage(img);
+	}
+	if (fileInfo3.isFile())
 	{
 		QImage img(imageRightPath);
 		m_pRightImgPicUI->showImage(img);
 	}
+	else
+	{
+		QImage img(100, 100, QImage::Format_Invalid);
+		m_pRightImgPicUI->showImage(img);
+	}
+
 
 }

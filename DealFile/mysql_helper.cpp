@@ -78,7 +78,7 @@ bool MySqlHelper::writeSqlData(QString sheetName, QStringList key, QStringList v
 
 }
 
-bool MySqlHelper::readSqlValue(QString key, QString &value)
+bool MySqlHelper::readSqlValue(QString sheetName, QString key, QString &value)
 {
 	if (NULL == m_pModel)
 	{
@@ -86,6 +86,8 @@ bool MySqlHelper::readSqlValue(QString key, QString &value)
 	}
 	try
 	{
+		m_pModel->setTable(sheetName);
+		QSqlRecord m_record = m_pModel->record();
 		m_pModel->select();
 		int nCount = m_pModel->rowCount();
 		value = m_pModel->record(nCount-1).value(key).toString();
@@ -96,6 +98,41 @@ bool MySqlHelper::readSqlValue(QString key, QString &value)
 		return false;
 	}
 
+}
+
+bool MySqlHelper::updataValue(QString sheetName, QStringList key, QStringList value)
+{
+	if (NULL == m_pModel)
+	{
+		return false;
+	}
+	try
+	{
+		m_pModel->setTable(sheetName);
+		m_pModel->select();
+		int nCount = m_pModel->rowCount();
+		QSqlRecord m_record = m_pModel->record(nCount - 1);
+		for (int i = 0; i < key.length(); i++)
+		{
+			m_record.setValue(key[i], value[i]);
+		}
+		if (!m_pModel->setRecord(nCount - 1, m_record))
+		{
+			return false;
+		}
+		if (m_pModel->submitAll())
+		{
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
+	catch (...)
+	{
+		return false;
+	}
 }
 
 bool MySqlHelper::closeSql()

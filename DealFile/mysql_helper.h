@@ -17,7 +17,8 @@ public:
 	virtual bool openSql();
 	virtual bool writeSqlData(QString sheetName, QStringList key, QStringList value);
 	virtual bool closeSql();
-	virtual bool readSqlValue(QString key, QString &value);
+	virtual bool readSqlValue(QString sheetName, QString key, QString &value);
+	virtual bool updataValue(QString sheetName, QStringList key, QStringList value);
 
 
 private:

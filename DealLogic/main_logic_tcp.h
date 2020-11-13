@@ -32,6 +32,7 @@ private:
 	void startAlgorithm(QString strTrainNumber, QVector<float> &resultData);
 	void dataIntegrateAndImageShow(QString strTrainNumber,QVector<float> &resultData);
 	void writeDataToDatabase(QVector<float> resultData);
+	void warnAndAlarmOperate();
 
 private:
 	AlgorithmOperateModul *m_pAlgorithm = NULL;
@@ -43,22 +44,21 @@ private:
 	struct MySqlTrainData
 	{
 		QString train_id = "098099";
-		QString train_station = QStringLiteral("¹Ùºþ");
+		QString train_station = QStringLiteral("ÄÏÕ¾");
 		QString train_direction = "0";
 		float mh_min = -1000;
 		float zxmax_value = -1000;
 		float tempmax_value = -1000;
-		int yj_flag = 1;
-		int train_status = 1;
-		QString train_video = "12345678";
+		int yj_flag = -1000;
+		int train_status = 0;
 
 		int g_num_2 = 2;
 		float onemh_value_2 = -1000;
 		float twomh_value_2 = -1000;
 		float zx_value_2 = -1000;
 		float temp_value_2 = -1000;
-		int ryj_flag_2 = 1;
-		int lyj_flag_2 = 1;
+		int ryj_flag_2 = -1000;
+		int lyj_flag_2 = -1000;
 
 		int image_type_2 = 0;
 		QString image_addr_2 = "123456";
@@ -68,19 +68,22 @@ private:
 		float twomh_value_3 = -1000;
 		float zx_value_3 = -1000;
 		float temp_value_3 = -1000;
-		int ryj_flag_3 = 1;
-		int lyj_flag_3 = 1;
+		int ryj_flag_3 = -1000;
+		int lyj_flag_3 = -1000;
 
 		int image_type_3 = 0;
 		QString image_addr_3 = "123456";
+
+		int fault_type = 0;
+		int fault_rank = 0;
 
 	};
 	MySqlTrainData mySqlTrainData;
 
 public:
 	static MainLogicTcp *_instance;
-	TcpClient *m_pTcpClient;
-	QTimer *m_pTimer;
+	TcpServer *m_pTcpServer;
+	QTimer *m_pTimer ;
 
 };
 
