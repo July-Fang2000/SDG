@@ -1,6 +1,7 @@
 #include "ini_helper.h"
 
 #include <QSettings>
+#include <QTextCodec>
 #include <QDebug>
 
 void IniHelper::writeIni(QString section, QString key, QString value, QString filePath)
@@ -14,6 +15,7 @@ void IniHelper::writeIni(QString section, QString key, QString value, QString fi
 QString IniHelper::readIniStr(QString section, QString key, QString filePath)
 {
 	QSettings setting(filePath, QSettings::IniFormat);
+	setting.setIniCodec(QTextCodec::codecForName("GB2312"));
 	QString objReturn = setting.value(section + "/" + key).toString();
 	return objReturn;
 }

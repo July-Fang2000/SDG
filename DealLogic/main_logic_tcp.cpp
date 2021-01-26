@@ -246,6 +246,7 @@ void MainLogicTcp::dataIntegrateAndImageShow(QString strTrainNumber, QVector<flo
 #pragma endregion
 
 #pragma region 数据综合
+	mySqlTrainData.train_station = iniHelper->readIniStr("system", "train_station", m_strAllSoftGrabParamPath + "LogicParam\\SystemParam.ini");
 	mySqlTrainData.train_id = m_strTrainNumber;
 	mySqlTrainData.train_direction = m_strControlFlag;
 	QVector<float> vec1{ resultData[0], resultData[5], resultData[10], resultData[15] };
@@ -424,7 +425,7 @@ void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
 				key << "train_onlyid" << "g_num" << "image_type" << "image_addr";
 				value << m_strTrainOnlyID << QString::number(mySqlTrainData.g_num_2) << QString::number(mySqlTrainData.image_type_2) <<
 					mySqlTrainData.image_addr_2;
-				qDebug() << mySqlTrainData.image_addr_2 << endl;
+
 				if (mysqlHelper->writeSqlData("train_image", key, value))
 				{
 					emit mainLogicSendMsg(QStringLiteral("train_image数据表第一次写入成功！"), 0);
@@ -447,21 +448,41 @@ void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
 					emit mainLogicSendMsg(QStringLiteral("train_image数据表第二次写入失败！"), 1);
 				}
 
-				if (0 != mySqlTrainData.fault_rank || 0 != mySqlTrainData.fault_type)
+				if (0 != mySqlTrainData.fault_rank_2 || 0 != mySqlTrainData.fault_type_2 || 0 != mySqlTrainData.fault_rank_3 || 0 != mySqlTrainData.fault_type_3)
 				{
-					key.clear(); value.clear();
-					key << "train_onlyid" << "fault_type" << "fault_rank" << "one_abrasion_status" << "two_abrasion_status"
-						<< "center_line_status" << "temperature_status" << "horn_loss_status" << "device_abnormal_status" << "g_num";
-					value << m_strTrainOnlyID << QString::number(mySqlTrainData.fault_type) << QString::number(mySqlTrainData.fault_rank)
-						<< "0" << "0" << "0" << "0" << "0" << "0" << "0";
-					if (mysqlHelper->writeSqlData("train_fault", key, value))
+					if (0 != mySqlTrainData.fault_rank_2 || 0 != mySqlTrainData.fault_type_2)
 					{
-						emit mainLogicSendMsg(QStringLiteral("train_fault数据表写入成功！"), 0);
+						key.clear(); value.clear();
+						key << "train_onlyid" << "fault_type" << "fault_rank" << "one_abrasion_status" << "two_abrasion_status"
+							<< "center_line_status" << "temperature_status" << "horn_loss_status" << "device_abnormal_status" << "g_num";
+						value << m_strTrainOnlyID << QString::number(mySqlTrainData.fault_type_2) << QString::number(mySqlTrainData.fault_rank_2)
+							<< "0" << "0" << "0" << "0" << "0" << "0" << QString::number(mySqlTrainData.g_num_2);
+						if (mysqlHelper->writeSqlData("train_fault", key, value))
+						{
+							emit mainLogicSendMsg(QStringLiteral("train_fault数据表g_num=2写入成功！"), 0);
+						}
+						else
+						{
+							emit mainLogicSendMsg(QStringLiteral("train_fault数据表g_num=2写入失败！"), 1);
+						}
 					}
-					else
+					if (0 != mySqlTrainData.fault_rank_3 || 0 != mySqlTrainData.fault_type_3)
 					{
-						emit mainLogicSendMsg(QStringLiteral("train_fault数据表写入失败！"), 1);
+						key.clear(); value.clear();
+						key << "train_onlyid" << "fault_type" << "fault_rank" << "one_abrasion_status" << "two_abrasion_status"
+							<< "center_line_status" << "temperature_status" << "horn_loss_status" << "device_abnormal_status" << "g_num";
+						value << m_strTrainOnlyID << QString::number(mySqlTrainData.fault_type_3) << QString::number(mySqlTrainData.fault_rank_3)
+							<< "0" << "0" << "0" << "0" << "0" << "0" << QString::number(mySqlTrainData.g_num_3);
+						if (mysqlHelper->writeSqlData("train_fault", key, value))
+						{
+							emit mainLogicSendMsg(QStringLiteral("train_fault数据表g_num=3写入成功！"), 0);
+						}
+						else
+						{
+							emit mainLogicSendMsg(QStringLiteral("train_fault数据表g_num=3写入失败！"), 1);
+						}
 					}
+
 				}
 				else
 				{
@@ -496,8 +517,10 @@ void MainLogicTcp::writeDataToDatabase(QVector<float> resultData)
 void MainLogicTcp::warnAndAlarmOperate()
 {
 	//数据综合之前，重置标志位
-	mySqlTrainData.fault_type = 0;
-	mySqlTrainData.fault_rank = 0;
+	mySqlTrainData.fault_type_2 = 0;
+	mySqlTrainData.fault_rank_2 = 0;
+	mySqlTrainData.fault_type_3 = 0;
+	mySqlTrainData.fault_rank_3 = 0;
 	mySqlTrainData.train_status = 0;
 
 	//从数据库读取预警和报警阈值
@@ -517,43 +540,89 @@ void MainLogicTcp::warnAndAlarmOperate()
 	float nMhWarn = strMhWarn.toFloat(); float nMhAlarm = strMhAlarm.toFloat();
 	float nZXWarn = strZXWarn.toFloat(); float nZXAlarm = strZXAlarm.toFloat();
 
-	if (mySqlTrainData.zxmax_value > nZXAlarm)
+	if (mySqlTrainData.zx_value_2 > nZXAlarm)
 	{
-		mySqlTrainData.fault_type = 2;
-		mySqlTrainData.fault_rank = 2;
+		mySqlTrainData.fault_type_2 = 2;
+		mySqlTrainData.fault_rank_2 = 2;
 		mySqlTrainData.train_status = 5;
 	}
-	else if (mySqlTrainData.zxmax_value > nZXWarn)
+	else if (mySqlTrainData.zx_value_2 > nZXWarn)
 	{
-		mySqlTrainData.fault_type = 2;
-		mySqlTrainData.fault_rank = 1;
+		mySqlTrainData.fault_type_2 = 2;
+		mySqlTrainData.fault_rank_2 = 1;
 		mySqlTrainData.train_status = 4;
 	}
 
-	if (mySqlTrainData.yj_flag == 0)
+	if (mySqlTrainData.zx_value_3 > nZXAlarm)
 	{
-		mySqlTrainData.fault_type = 4;
-		mySqlTrainData.fault_rank = 2;
+		mySqlTrainData.fault_type_3 = 2;
+		mySqlTrainData.fault_rank_3 = 2;
+		mySqlTrainData.train_status = 5;
+	}
+	else if (mySqlTrainData.zx_value_3 > nZXWarn)
+	{
+		mySqlTrainData.fault_type_3 = 2;
+		mySqlTrainData.fault_rank_3 = 1;
+		mySqlTrainData.train_status = 4;
+	}
+
+	if (mySqlTrainData.lyj_flag_2 == 0 || mySqlTrainData.ryj_flag_2 == 0)
+	{
+		mySqlTrainData.fault_type_2 = 4;
+		mySqlTrainData.fault_rank_2 = 2;
+		mySqlTrainData.train_status = 1;
+	}
+	if (mySqlTrainData.lyj_flag_3 == 0 || mySqlTrainData.ryj_flag_3 == 0)
+	{
+		mySqlTrainData.fault_type_3 = 4;
+		mySqlTrainData.fault_rank_3 = 2;
 		mySqlTrainData.train_status = 1;
 	}
 
-	if (mySqlTrainData.mh_min == -1000)
+	if (mySqlTrainData.onemh_value_2 == -1000 || mySqlTrainData.twomh_value_2 == -1000)
 	{
-		mySqlTrainData.fault_type = 1;
-		mySqlTrainData.fault_rank = 3;
+		mySqlTrainData.fault_type_2 = 1;
+		mySqlTrainData.fault_rank_2 = 3;
 		mySqlTrainData.train_status = 8;
 	}
-	else if (mySqlTrainData.mh_min<nMhAlarm)
+	else if (mySqlTrainData.onemh_value_2<nMhAlarm || mySqlTrainData.twomh_value_2<nMhAlarm)
 	{
-		mySqlTrainData.fault_type = 1;
-		mySqlTrainData.fault_rank = 2;
+		mySqlTrainData.fault_type_2 = 1;
+		mySqlTrainData.fault_rank_2 = 2;
 		mySqlTrainData.train_status = 3;
 	}
-	else if (mySqlTrainData.mh_min<nMhWarn)
+	else if (mySqlTrainData.onemh_value_2<nMhWarn || mySqlTrainData.twomh_value_2<nMhWarn)
 	{
-		mySqlTrainData.fault_type = 1;
-		mySqlTrainData.fault_rank = 1;
+		mySqlTrainData.fault_type_2 = 1;
+		mySqlTrainData.fault_rank_2 = 1;
 		mySqlTrainData.train_status = 2;
+	}
+
+	if (mySqlTrainData.onemh_value_3 == -1000 || mySqlTrainData.twomh_value_3 == -1000)
+	{
+		mySqlTrainData.fault_type_3 = 1;
+		mySqlTrainData.fault_rank_3 = 3;
+		mySqlTrainData.train_status = 8;
+	}
+	else if (mySqlTrainData.onemh_value_3<nMhAlarm || mySqlTrainData.twomh_value_3<nMhAlarm)
+	{
+		mySqlTrainData.fault_type_3 = 1;
+		mySqlTrainData.fault_rank_3 = 2;
+		mySqlTrainData.train_status = 3;
+	}
+	else if (mySqlTrainData.onemh_value_3<nMhWarn || mySqlTrainData.twomh_value_3<nMhWarn)
+	{
+		mySqlTrainData.fault_type_3 = 1;
+		mySqlTrainData.fault_rank_3 = 1;
+		mySqlTrainData.train_status = 2;
+	}
+
+	if (mySqlTrainData.onemh_value_2<20.0 || mySqlTrainData.twomh_value_2<20.0||
+		mySqlTrainData.onemh_value_3<20.0 || mySqlTrainData.twomh_value_3<20.0)
+	{
+		mySqlTrainData.fault_type_3 = 1;
+		mySqlTrainData.fault_rank_3 = 3;
+		mySqlTrainData.train_status = 8;
 	}
 }
 

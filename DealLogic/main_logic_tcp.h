@@ -63,6 +63,9 @@ private:
 		int image_type_2 = 0;
 		QString image_addr_2 = "123456";
 
+		int fault_type_2 = 0;
+		int fault_rank_2 = 0;
+
 		int g_num_3 = 3;
 		float onemh_value_3 = -1000;
 		float twomh_value_3 = -1000;
@@ -74,8 +77,8 @@ private:
 		int image_type_3 = 0;
 		QString image_addr_3 = "123456";
 
-		int fault_type = 0;
-		int fault_rank = 0;
+		int fault_type_3 = 0;
+		int fault_rank_3 = 0;
 
 	};
 	MySqlTrainData mySqlTrainData;
