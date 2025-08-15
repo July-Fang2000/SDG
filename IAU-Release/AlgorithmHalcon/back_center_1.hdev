@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="19.05.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c></c>
+<c>**读入图像</c>
+<l>* read_image (Image, 'F://02受电弓在线检测系统//07现场安装//八北//data//line8-sdg-20210806//20210805230031//IMG//1//back_center.jpg')</l>
+<l>* do_pantograph_process (Image, out_image, center_offset, left_claw_state, right_claw_state)</l>
+<c></c>
+<c></c>
+<c>** image from old system</c>
+<l>* center_offset_1 := []</l>
+<l>* center_offset_2 := []</l>
+<l>* center_offset_ave := 0</l>
+<l>* num:=0</l>
+<l>* list_files ('F:/受电弓检测系统/飞鹅岭新算法/data/yxw1126/031032', ['directories','files','follow_links'], ImageFiles)</l>
+<c></c>
+<l>* for Index := 0 to |ImageFiles|-1 by 1</l>
+<l>*     list_files (ImageFiles[Index], ['directories','files','follow_links'], ImageFiles1)</l>
+<l>*     for Index2 := 0 to |ImageFiles1|-1 by 1</l>
+<l>*         tuple_regexp_select (ImageFiles1[Index2], ['87_back_center.(tif|tiff|gif|bmp|jpg|jpeg|jp2|png|pcx|pgm|ppm|pbm|xwd|ima|hobj)$','ignore_case'], ImageFilesPic)  </l>
+<l>*         tuple_length(ImageFilesPic,Number)</l>
+<l>*         if(Number&gt;0)</l>
+<l>*             if(num=1)</l>
+<l>*                 read_image (Image, ImageFilesPic)</l>
+<l>*                 minThick :=0</l>
+<l>*                 do_pantograph_process(Image, out_image, center_offset, left_claw_state, right_claw_state)</l>
+<l>*                 center_offset_1 := [center_offset_1,center_offset]  </l>
+<l>*                 num:= 0</l>
+<l>*             else</l>
+<l>*                num:=1</l>
+<l>*             endif</l>
+<c>            </c>
+<l>*         endif</l>
+<l>*     endfor    </l>
+<l>* endfor</l>
+<c></c>
+<l>* center_offset_ave := mean(center_offset_1)</l>
+<c></c>
+<c>* Image Acquisition 01: Algorithm accuracy test for specific train</c>
+<l>list_files ('F:/02受电弓在线检测系统/07现场安装/八北/data/line8-sdg-20210806', ['directories','files','follow_links'], ImageFiles)</l>
+<l>center_offset_1 := []</l>
+<l>for Index1 := 0 to |ImageFiles| - 1 by 1</l>
+<l>    list_files (ImageFiles[Index1], ['directories','files','follow_links'], ImageFiles1)</l>
+<l>    list_files (ImageFiles1[0], ['directories','files','follow_links'], ImageFiles2)</l>
+<l>    list_files (ImageFiles2[1], ['directories','files','follow_links'], ImageFiles3)</l>
+<l>    tuple_regexp_select (ImageFiles3, ['back_center.(tif|tiff|gif|bmp|jpg|jpeg|jp2|png|pcx|pgm|ppm|pbm|xwd|ima|hobj)$','ignore_case'], ImageFilesPic)  </l>
+<l>    read_image (Image, ImageFilesPic)</l>
+<c>    </c>
+<l>    center_offset :=0</l>
+<l>    do_pantograph_process(Image, out_image, center_offset, left_claw_state, right_claw_state)</l>
+<l>    center_offset_1 := [center_offset_1,center_offset]</l>
+<c></c>
+<l>    stop ()</l>
+<l>endfor</l>
+<c></c>
+<l>return ()</l>
+<c></c>
+<c></c>
+<c></c>
+<c as_id="measure1d" as_name="Measure 01" as_grp="[4,6]" as_ord="1"></c>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+<procedure name="calculate_front_left_abrasion">
+<interface>
+<io>
+<par name="image" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="up_contour" base_type="iconic" dimension="0"/>
+<par name="down_contour" base_type="iconic" dimension="0"/>
+</oo>
+<ic>
+<par name="up_row" base_type="ctrl" dimension="0"/>
+<par name="up_col" base_type="ctrl" dimension="0"/>
+<par name="down_row" base_type="ctrl" dimension="0"/>
+<par name="down_col" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="minThick" base_type="ctrl" dimension="0"/>
+<par name="minThickRow" base_type="ctrl" dimension="0"/>
+<par name="minThickCol" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+<l>gen_empty_obj (Contour)</l>
+<c></c>
+<c></c>
+<c>***先拟合下半部分，将下半部分拟合为直线</c>
+<l>gen_contour_polygon_xld (Contour, down_row, down_col)</l>
+<l>fit_line_contour_xld (Contour, 'tukey', -1, 0, 5, 2, RowBegin, ColBegin, RowEnd, ColEnd, Nr, Nc, Dist)</l>
+<l>distance_pl (down_row, down_col, RowBegin, ColBegin, RowEnd, ColEnd, Distance)</l>
+<l>tuple_sort_index (Distance, Indices)</l>
+<l>tuple_gen_const (|Indices|, |Indices|*0.6, Newtuple)   //取60%的点进行计算，滤除跳动点</l>
+<l>tuple_find (sgn(Indices-Newtuple), -1, Indices1)</l>
+<l>tuple_select (down_row, Indices1, down_row_temp)</l>
+<l>tuple_select (down_col, Indices1, down_col_temp)</l>
+<l>gen_contour_polygon_xld (Contour, down_row_temp, down_col_temp)</l>
+<l>fit_line_contour_xld (Contour, 'tukey', -1, 0, 5, 2, RowBegin, ColBegin, RowEnd, ColEnd, Nr, Nc, Dist)</l>
+<c></c>
+<l>line_start_col := down_col[0]</l>
+<l>line_start_row := (Dist - line_start_col*Nc)/Nr</l>
+<c></c>
+<l>line_end_col := down_col[|down_col|-1]</l>
+<l>line_end_row := (Dist - line_end_col*Nc)/Nr</l>
+<c></c>
+<l>gen_contour_polygon_xld (down_contour, [line_start_row, line_end_row], [line_start_col, line_end_col])</l>
+<c></c>
+<c>***对上部分点进行处理</c>
+<l>distance_pl (up_row, up_col, line_start_row, line_start_col, line_end_row, line_end_col, Distance1)</l>
+<l>distanceHead :=[]</l>
+<l>distanceFinal :=[]</l>
+<l>distanceHead :=Distance1[0:|Distance1|-2]</l>
+<l>distanceFinal :=Distance1[1:|Distance1|-1]</l>
+<l>ratio := abs(distanceHead-distanceFinal)</l>
+<c></c>
+<l>ratio_index :=[]</l>
+<l>for Index := 0 to |ratio|-1 by 1</l>
+<l>    if (ratio[Index] &gt; 10)</l>
+<l>        ratio_index :=[ratio_index, Index]</l>
+<l>    endif  </l>
+<l>endfor</l>
+<c></c>
+<l>ratio_index :=[ratio_index, ratio_index+1]</l>
+<l>tuple_remove (up_row, ratio_index, up_row)</l>
+<l>tuple_remove (up_col, ratio_index, up_col)</l>
+<c></c>
+<l>gen_contour_polygon_xld (up_contour, up_row, up_col)</l>
+<l>distance_pl (up_row, up_col, line_start_row, line_start_col, line_end_row, line_end_col, Distance2)</l>
+<l>minThick := min(Distance2)</l>
+<l>tuple_find (Distance2, minThick, IndicesMin)</l>
+<l>minThickRow := up_row[IndicesMin]</l>
+<l>minThickCol := up_col[IndicesMin]</l>
+<c></c>
+<l>dev_clear_obj (Contour)</l>
+<c></c>
+<l>return ()</l>
+</body>
+<docu id="calculate_front_left_abrasion">
+<parameters>
+<parameter id="down_col"/>
+<parameter id="down_contour"/>
+<parameter id="down_row"/>
+<parameter id="image"/>
+<parameter id="minThick"/>
+<parameter id="minThickCol"/>
+<parameter id="minThickRow"/>
+<parameter id="up_col"/>
+<parameter id="up_contour"/>
+<parameter id="up_row"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="horizontal_calliper">
+<interface>
+<io>
+<par name="image" base_type="iconic" dimension="0"/>
+</io>
+<ic>
+<par name="params" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="out_row" base_type="ctrl" dimension="0"/>
+<par name="out_col" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+<l>rect_row1 :=params[0]</l>
+<l>rect_col1 :=params[1]</l>
+<l>rect_row2 :=params[2]</l>
+<l>rect_col2 :=params[3]</l>
+<c></c>
+<l>amptitude :=params[4]</l>
+<l>roi_width :=params[5]</l>
+<l>roi_sigma :=params[6]</l>
+<l>point_num :=params[7]</l>
+<l>transition :=params[8]</l>
+<l>select :=params[9]</l>
+<c></c>
+<l>out_row := []</l>
+<l>out_col := []</l>
+<c></c>
+<l>get_image_size (image, Width, Height)</l>
+<c></c>
+<l>roi_width_temp := (rect_col2 - rect_col1)*1.0/point_num</l>
+<l>if (roi_width_temp &lt; roi_width)</l>
+<l>    point_num := (rect_col2 - rect_col1)/roi_width</l>
+<l>    roi_width := roi_width_temp</l>
+<l>endif</l>
+<c></c>
+<l>try</l>
+<l>    for Index := 0 to point_num by 1</l>
+<c>        </c>
+<l>        line_begin_row := rect_row1</l>
+<l>        line_end_row := rect_row2</l>
+<l>        line_begin_col := rect_col1 + Index*roi_width_temp</l>
+<l>        line_end_col := rect_col1 + Index*roi_width_temp</l>
+<c>        </c>
+<l>        rect_center_row := 0.5*(line_begin_row + line_end_row)</l>
+<l>        rect_center_col := 0.5*(line_begin_col + line_end_col)</l>
+<l>        rect_direction_row := line_begin_row - line_end_row</l>
+<l>        rect_direction_col := line_end_col - line_begin_col</l>
+<l>        rect_angle := atan2(rect_direction_row, rect_direction_col)</l>
+<l>        rect_len1 := 0.5*sqrt(rect_direction_row*rect_direction_row + rect_direction_col*rect_direction_col)</l>
+<l>        rect_len2 := roi_width</l>
+<c>        </c>
+<l>        gen_measure_rectangle2 (rect_center_row, rect_center_col, rect_angle, rect_len1, rect_len2, \
+                                Width, Height, 'nearest_neighbor', measure_handle)</l>
+<l>        measure_pos (image, measure_handle, roi_sigma, amptitude, transition, select, point_row, point_col, \
+                     out_amplitude, out_distance)</l>
+<l>        out_row := [out_row, point_row]</l>
+<l>        out_col := [out_col, point_col]</l>
+<l>    endfor</l>
+<l>catch (Exception)</l>
+<l>endtry</l>
+<c></c>
+<c></c>
+<l>return ()</l>
+</body>
+<docu id="horizontal_calliper">
+<parameters>
+<parameter id="image"/>
+<parameter id="out_col"/>
+<parameter id="out_row"/>
+<parameter id="params"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="display_and_save_image">
+<interface>
+<io>
+<par name="image" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="out_image" base_type="iconic" dimension="0"/>
+</oo>
+<ic>
+<par name="left_row" base_type="ctrl" dimension="0"/>
+<par name="left_col" base_type="ctrl" dimension="0"/>
+<par name="right_row" base_type="ctrl" dimension="0"/>
+<par name="right_col" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="center_offset" base_type="ctrl" dimension="0"/>
+<par name="left_claw_state" base_type="ctrl" dimension="0"/>
+<par name="right_claw_state" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+<l>resolution :=0.4</l>
+<l>left_claw_state :=0</l>
+<l>right_claw_state :=0</l>
+<l>center_offset := 0</l>
+<c></c>
+<l>get_image_size (image, Width, Height)</l>
+<l>get_system_time (MSecond, Second, Minute, Hour, Day, YDay, Month, Year)</l>
+<c></c>
+<l>operate_time := Year + '-' + Month +'-'+ Day + ' '+ Hour + ':' + Minute + ':' + Second</l>
+<l>operate_unit :='Unit mm'</l>
+<c></c>
+<l>open_window (0, 0, Width, Height, 0, 'buffer', '', WindowHandle)</l>
+<l>set_part (WindowHandle, 0, 0, Height-1, Width-1)</l>
+<l>disp_image (image, WindowHandle)</l>
+<l>set_font (WindowHandle, '仿宋-Bold-50')</l>
+<l>set_color (WindowHandle, 'white')</l>
+<l>disp_text (WindowHandle, operate_time, 'window', 12, 12, 'white', 'box', false)</l>
+<l>disp_text (WindowHandle, operate_unit, 'window', Height-100, Width-300, 'white', 'box', false)</l>
+<c></c>
+<c></c>
+<l>if (|left_row|=0 or |left_col|=0)</l>
+<l>    disp_text (WindowHandle, '左侧羊角异常', 'window', 650, 100, 'red', 'box', false)</l>
+<l>    left_claw_state :=1</l>
+<l>else</l>
+<l>    disp_text (WindowHandle, '左侧羊角正常', 'window', 650, 100, 'green', 'box', false)</l>
+<l>    left_claw_state :=1</l>
+<l>endif</l>
+<c></c>
+<l>if (|right_row|=0 or |right_col|=0)</l>
+<l>    disp_text (WindowHandle, '右侧羊角异常', 'window', 650, Width-500, 'red', 'box', false)</l>
+<l>    right_claw_state:=1</l>
+<l>else</l>
+<l>    disp_text (WindowHandle, '右侧羊角正常', 'window', 650, Width-500, 'green', 'box', false)</l>
+<l>    right_claw_state:=1</l>
+<l>endif</l>
+<c></c>
+<l>if (|left_row|#0 and |left_col|#0 and |right_row|#0 and |right_col|#0)</l>
+<l>    set_line_width (WindowHandle, 3)</l>
+<l>    gen_circle_contour_xld (LeftCircle, left_row, left_col, 5, 0, 6.28318, 'positive', 1)</l>
+<l>    gen_circle_contour_xld (RightCircle, right_row, right_col, 5, 0, 6.28318, 'positive', 1)</l>
+<l>    gen_contour_polygon_xld (lineContour, [left_row,right_row], [left_col,right_col])</l>
+<l>    center_offset := (left_col + right_col)/2 *resolution-315.3   //314.5为补偿值</l>
+<l>    tuple_abs (center_offset, center_offset)</l>
+<l>    set_color (WindowHandle, 'green')</l>
+<l>    disp_obj (LeftCircle, WindowHandle)</l>
+<l>    disp_obj (RightCircle, WindowHandle)</l>
+<l>    disp_obj (lineContour, WindowHandle)</l>
+<l>    disp_text (WindowHandle, '中心偏移为：'+center_offset$'.2f'+'mm', 'window', Height/2-300, Width/2-300, 'green', 'box', false)</l>
+<l>endif</l>
+<c></c>
+<l>dump_window_image (out_image, WindowHandle)</l>
+<c></c>
+<c></c>
+<l>return ()</l>
+</body>
+<docu id="display_and_save_image">
+<parameters>
+<parameter id="center_offset"/>
+<parameter id="image"/>
+<parameter id="left_claw_state"/>
+<parameter id="left_col"/>
+<parameter id="left_row"/>
+<parameter id="out_image"/>
+<parameter id="right_claw_state"/>
+<parameter id="right_col"/>
+<parameter id="right_row"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="get_pantograph_corner">
+<interface>
+<io>
+<par name="image" base_type="iconic" dimension="0"/>
+</io>
+<ic>
+<par name="select" base_type="ctrl" dimension="0"/>
+<par name="params" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="corner_row" base_type="ctrl" dimension="0"/>
+<par name="corner_col" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+<l>rect_row1 :=params[0]</l>
+<l>rect_col1 :=params[1]</l>
+<l>rect_row2 :=params[2]</l>
+<l>rect_col2 :=params[3]</l>
+<c></c>
+<l>gen_empty_obj (Rectangle)</l>
+<l>gen_empty_obj (ImageTemp)</l>
+<c></c>
+<l>get_image_size (image, Width, Height)</l>
+<l>corner_row :=[]</l>
+<l>corner_col :=[]</l>
+<c></c>
+<l>gen_rectangle1 (Rectangle, rect_row1, rect_col1, rect_row2, rect_col2)</l>
+<l>reduce_domain (image, Rectangle, ImageTemp)</l>
+<l>mean_image (ImageTemp, ImageMean, 15, 15)</l>
+<l>dyn_threshold (ImageTemp, ImageMean, Rectangle, 5, 'light')</l>
+<l>* opening_circle (Rectangle, Rectangle, 3)</l>
+<l>closing_circle (Rectangle, Rectangle, 3.5)</l>
+<l>connection (Rectangle, Rectangle)</l>
+<l>select_shape_std (Rectangle, Rectangle, 'max_area', 70)</l>
+<l>get_region_points (Rectangle, Rows, Columns)</l>
+<c></c>
+<l>try</l>
+<l>    if (select = 'left')</l>
+<c>        * write by yaoxw </c>
+<l>        min_value:=min(Columns)</l>
+<l>        tuple_div (Columns, min_value+21, Quot)</l>
+<l>        tuple_and (Quot, 1, And)</l>
+<l>        tuple_find (And, 0, Indices1) </l>
+<l>        tuple_select (Rows, Indices1, Rows)</l>
+<l>        tuple_select (Columns, Indices1, Columns)</l>
+<l>*         gen_cross_contour_xld (Cross1, Rows, Columns, 6, 0.785398)</l>
+<c>        </c>
+<c>        * write by zhangpan </c>
+<l>*         tuple_sort_index (Rows, Indices)</l>
+<l>*         max_index := max(Indices)</l>
+<l>*         max_index := max_index - 20</l>
+<l>*         tuple_gen_const (|Indices|, max_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), 1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<c></c>
+<l>*         tuple_sort_index (Columns, Indices)</l>
+<l>*         min_index := min(Indices)</l>
+<l>*         min_index := max_index + 20</l>
+<l>*         tuple_gen_const (|Indices|, min_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), -1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<l>    else</l>
+<c>        * write by yaoxw </c>
+<l>        min_value:=min(Columns)</l>
+<l>        min_value:=max(Columns)</l>
+<l>        tuple_div (Columns, min_value-21, Quot)</l>
+<l>        tuple_and (Quot, 1, And)</l>
+<l>        tuple_find (And, 1, Indices1) </l>
+<l>        tuple_select (Rows, Indices1, Rows)</l>
+<l>        tuple_select (Columns, Indices1, Columns)</l>
+<l>*         gen_cross_contour_xld (Cross1, Rows, Columns, 6, 0.785398)</l>
+<c>        </c>
+<c>        * write by zhangpan  </c>
+<l>*         tuple_sort_index (Rows, Indices)</l>
+<l>*         max_index := max(Indices)</l>
+<l>*         max_index := max_index - 20</l>
+<l>*         tuple_gen_const (|Indices|, max_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), 1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<c></c>
+<l>*         tuple_sort_index (Columns, Indices)</l>
+<l>*         max_index := max(Indices)</l>
+<l>*         max_index := max_index - 20</l>
+<l>*         tuple_gen_const (|Indices|, max_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), 1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<l>    endif</l>
+<c></c>
+<l>    corner_row := mean(Rows)</l>
+<l>    corner_col := mean(Columns)</l>
+<l>catch (Exception)</l>
+<l>endtry</l>
+<c></c>
+<l>return ()</l>
+</body>
+<docu id="get_pantograph_corner">
+<parameters>
+<parameter id="corner_col"/>
+<parameter id="corner_row"/>
+<parameter id="image"/>
+<parameter id="params"/>
+<parameter id="select"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="do_pantograph_process">
+<interface>
+<io>
+<par name="Image" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="out_image" base_type="iconic" dimension="0"/>
+</oo>
+<oc>
+<par name="center_offset" base_type="ctrl" dimension="0"/>
+<par name="left_claw_state" base_type="ctrl" dimension="0"/>
+<par name="right_claw_state" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<l>ImageOut := Image</l>
+<l>rgb1_to_gray (ImageOut, ImageOut)</l>
+<l>median_rect (ImageOut, ImageMedian, 3, 3)</l>
+<l>dev_set_draw ('margin')</l>
+<c></c>
+<l>rect_row1 :=520</l>
+<l>rect_col1 :=250</l>
+<l>rect_row2 :=680</l>
+<l>rect_col2 :=400</l>
+<l>gen_rectangle1 (Rectangle1, rect_row1, rect_col1, rect_row2, rect_col2)</l>
+<c></c>
+<l>params :=[rect_row1, rect_col1, rect_row2, rect_col2]</l>
+<l>get_pantograph_corner (ImageOut, 'left', params, corner_row_left, corner_col_left)</l>
+<c></c>
+<l>rect2_row1 :=520</l>
+<l>rect2_col1 :=1180</l>
+<l>rect2_row2 :=680</l>
+<l>rect2_col2 :=1330</l>
+<l>gen_rectangle1 (Rectangle2, rect2_row1, rect2_col1, rect2_row2, rect2_col2)</l>
+<c></c>
+<l>params :=[rect2_row1, rect2_col1, rect2_row2, rect2_col2]</l>
+<l>get_pantograph_corner (ImageOut, 'right', params, corner_row_right, corner_col_right)</l>
+<c></c>
+<c></c>
+<l>display_and_save_image (ImageOut, out_image, corner_row_left, corner_col_left, corner_row_right, corner_col_right, center_offset, left_claw_state, right_claw_state)</l>
+<l>return ()</l>
+</body>
+<docu id="do_pantograph_process">
+<parameters>
+<parameter id="Image"/>
+<parameter id="center_offset"/>
+<parameter id="left_claw_state"/>
+<parameter id="out_image"/>
+<parameter id="right_claw_state"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="do_pantograph_process_COPY_1">
+<interface>
+<io>
+<par name="Image" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="out_image" base_type="iconic" dimension="0"/>
+</oo>
+<oc>
+<par name="center_offset" base_type="ctrl" dimension="0"/>
+<par name="left_claw_state" base_type="ctrl" dimension="0"/>
+<par name="right_claw_state" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<l>ImageOut := Image</l>
+<l>rgb1_to_gray (ImageOut, ImageOut)</l>
+<l>median_rect (ImageOut, ImageMedian, 3, 3)</l>
+<l>dev_set_draw ('margin')</l>
+<c></c>
+<l>rect_row1 := 580</l>
+<l>rect_col1 := 145</l>
+<l>rect_row2 := 750</l>
+<l>rect_col2 := 320</l>
+<l>gen_rectangle1 (Rectangle1, rect_row1, rect_col1, rect_row2, rect_col2)</l>
+<l>params := [rect_row1, rect_col1, rect_row2, rect_col2]</l>
+<l>get_pantograph_corner_COPY_1 (ImageOut, 'left', params, corner_row_left, corner_col_left)</l>
+<c></c>
+<l>rect2_row1 := 580</l>
+<l>rect2_col1 := 1250</l>
+<l>rect2_row2 := 760</l>
+<l>rect2_col2 := 1450</l>
+<l>gen_rectangle1 (Rectangle2, rect2_row1, rect2_col1, rect2_row2, rect2_col2)</l>
+<c></c>
+<c></c>
+<l>params := [rect2_row1, rect2_col1, rect2_row2, rect2_col2]</l>
+<l>get_pantograph_corner_COPY_1 (ImageOut, 'right', params, corner_row_right, corner_col_right)</l>
+<c></c>
+<c></c>
+<l>display_and_save_image_COPY_1 (ImageOut, out_image, corner_row_left, corner_col_left, corner_row_right, corner_col_right, center_offset, left_claw_state, right_claw_state)</l>
+<l>return ()</l>
+</body>
+<docu id="do_pantograph_process_COPY_1">
+<parameters>
+<parameter id="Image"/>
+<parameter id="center_offset"/>
+<parameter id="left_claw_state"/>
+<parameter id="out_image"/>
+<parameter id="right_claw_state"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="display_and_save_image_COPY_1">
+<interface>
+<io>
+<par name="image" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="out_image" base_type="iconic" dimension="0"/>
+</oo>
+<ic>
+<par name="left_row" base_type="ctrl" dimension="0"/>
+<par name="left_col" base_type="ctrl" dimension="0"/>
+<par name="right_row" base_type="ctrl" dimension="0"/>
+<par name="right_col" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="center_offset" base_type="ctrl" dimension="0"/>
+<par name="left_claw_state" base_type="ctrl" dimension="0"/>
+<par name="right_claw_state" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+<l>resolution := 0.4</l>
+<l>left_claw_state := 0</l>
+<l>right_claw_state := 0</l>
+<c></c>
+<l>get_image_size (image, Width, Height)</l>
+<l>get_system_time (MSecond, Second, Minute, Hour, Day, YDay, Month, Year)</l>
+<c></c>
+<l>operate_time := Year + '-' + Month +'-'+ Day + ' '+ Hour + ':' + Minute + ':' + Second</l>
+<l>operate_unit := 'Unit mm'</l>
+<c></c>
+<l>open_window (0, 0, Width, Height, 0, 'buffer', '', WindowHandle)</l>
+<l>set_part (WindowHandle, 0, 0, Height-1, Width-1)</l>
+<l>disp_image (image, WindowHandle)</l>
+<l>set_font (WindowHandle, '仿宋-Bold-50')</l>
+<l>set_color (WindowHandle, 'white')</l>
+<l>disp_text (WindowHandle, operate_time, 'window', 12, 12, 'white', 'box', false)</l>
+<l>disp_text (WindowHandle, operate_unit, 'window', Height-100, Width-300, 'white', 'box', false)</l>
+<c></c>
+<c></c>
+<l>if (|left_row|=0 or |left_col|=0)</l>
+<l>    disp_text (WindowHandle, '左侧羊角异常', 'window', 750, 100, 'red', 'box', false)</l>
+<l>else</l>
+<l>    disp_text (WindowHandle, '左侧羊角正常', 'window', 750, 100, 'green', 'box', false)</l>
+<l>    left_claw_state := 1</l>
+<l>endif</l>
+<c></c>
+<l>if (|right_row|=0 or |right_col|=0)</l>
+<l>    disp_text (WindowHandle, '右侧羊角异常', 'window', 750, Width-500, 'red', 'box', false)</l>
+<l>else</l>
+<l>    disp_text (WindowHandle, '右侧羊角正常', 'window', 750, Width-500, 'green', 'box', false)</l>
+<l>    right_claw_state := 1</l>
+<l>endif</l>
+<c></c>
+<l>if (|left_row|#0 and |left_col|#0 and |right_row|#0 and |right_col|#0)</l>
+<l>    set_line_width (WindowHandle, 3)</l>
+<l>    gen_circle_contour_xld (LeftCircle, left_row, left_col, 5, 0, 6.28318, 'positive', 1)</l>
+<l>    gen_circle_contour_xld (RightCircle, right_row, right_col, 5, 0, 6.28318, 'positive', 1)</l>
+<l>    gen_contour_polygon_xld (lineContour, [left_row,right_row], [left_col,right_col])</l>
+<l>*     center_offset := (left_col + right_col)/2 *resolution -101.5</l>
+<l>    center_offset := (left_col + right_col)/2 *resolution-315.3</l>
+<l>    tuple_abs (center_offset, center_offset)</l>
+<l>    set_color (WindowHandle, 'green')</l>
+<l>    disp_obj (LeftCircle, WindowHandle)</l>
+<l>    disp_obj (RightCircle, WindowHandle)</l>
+<l>    disp_obj (lineContour, WindowHandle)</l>
+<l>    disp_text (WindowHandle, '中心偏移为：'+center_offset$'.2f'+'mm', 'window', Height/2-300, Width/2-300, 'green', 'box', false)</l>
+<l>endif</l>
+<c></c>
+<l>dump_window_image (out_image, WindowHandle)</l>
+<c></c>
+<c></c>
+<l>return ()</l>
+</body>
+<docu id="display_and_save_image_COPY_1">
+<parameters>
+<parameter id="center_offset"/>
+<parameter id="image"/>
+<parameter id="left_claw_state"/>
+<parameter id="left_col"/>
+<parameter id="left_row"/>
+<parameter id="out_image"/>
+<parameter id="right_claw_state"/>
+<parameter id="right_col"/>
+<parameter id="right_row"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="get_pantograph_corner_COPY_1">
+<interface>
+<io>
+<par name="image" base_type="iconic" dimension="0"/>
+</io>
+<ic>
+<par name="select" base_type="ctrl" dimension="0"/>
+<par name="params" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="corner_row" base_type="ctrl" dimension="0"/>
+<par name="corner_col" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+<l>rect_row1 := params[0]</l>
+<l>rect_col1 := params[1]</l>
+<l>rect_row2 := params[2]</l>
+<l>rect_col2 := params[3]</l>
+<c></c>
+<l>gen_empty_obj (Rectangle)</l>
+<l>gen_empty_obj (ImageTemp)</l>
+<c></c>
+<l>get_image_size (image, Width, Height)</l>
+<l>corner_row := []</l>
+<l>corner_col := []</l>
+<c></c>
+<l>gen_rectangle1 (Rectangle, rect_row1, rect_col1, rect_row2, rect_col2)</l>
+<l>reduce_domain (image, Rectangle, ImageTemp)</l>
+<l>mean_image (ImageTemp, ImageMean, 15, 15)</l>
+<l>dyn_threshold (ImageTemp, ImageMean, Rectangle, 10, 'light')</l>
+<l>* opening_circle (Rectangle, Rectangle, 3)</l>
+<l>closing_circle (Rectangle, Rectangle, 3.5)</l>
+<l>connection (Rectangle, Rectangle)</l>
+<l>select_shape_std (Rectangle, Rectangle, 'max_area', 70)</l>
+<l>get_region_points (Rectangle, Rows, Columns)</l>
+<c></c>
+<l>try</l>
+<l>    if (select = 'left')</l>
+<c></c>
+<c>        * write by yaoxw</c>
+<l>        min_value := min(Columns)</l>
+<l>        tuple_div (Columns, min_value+21, Quot)</l>
+<l>        tuple_and (Quot, 1, And)</l>
+<l>        tuple_find (And, 0, Indices1)</l>
+<l>        tuple_select (Rows, Indices1, Rows)</l>
+<l>        tuple_select (Columns, Indices1, Columns)</l>
+<l>        gen_cross_contour_xld (Cross1, Rows, Columns, 6, 0.785398)</l>
+<c></c>
+<c>        * write by zhangpan</c>
+<l>*         tuple_sort_index (Rows, Indices)</l>
+<l>*         max_index := max(Indices)</l>
+<l>*         max_index := max_index - 20</l>
+<l>*         tuple_gen_const (|Indices|, max_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), 1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<l>*         gen_cross_contour_xld (Cross, Rows, Columns, 6, 0.785398)</l>
+<c></c>
+<l>*         tuple_sort_index (Columns, Indices)</l>
+<l>*         min_index := min(Indices)</l>
+<l>*         min_index := max_index + 20</l>
+<l>*         tuple_gen_const (|Indices|, min_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), -1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<l>    else</l>
+<c></c>
+<c>        * write by yaoxw</c>
+<l>        min_value := max(Columns)</l>
+<l>        tuple_div (Columns, min_value-21, Quot)</l>
+<l>        tuple_and (Quot, 1, And)</l>
+<l>        tuple_find (And, 1, Indices1)</l>
+<l>        tuple_select (Rows, Indices1, Rows)</l>
+<l>        tuple_select (Columns, Indices1, Columns)</l>
+<l>        gen_cross_contour_xld (Cross1, Rows, Columns, 6, 0.785398)</l>
+<c></c>
+<c>        * write by zhangpan</c>
+<l>*         tuple_sort_index (Rows, Indices)</l>
+<l>*         max_index := max(Indices)</l>
+<l>*         max_index := max_index - 20</l>
+<l>*         tuple_gen_const (|Indices|, max_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), 1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<l>*         gen_cross_contour_xld (Cross, Rows, Columns, 6, 0.785398)</l>
+<c></c>
+<l>*         tuple_sort_index (Columns, Indices)</l>
+<l>*         max_index := max(Indices)</l>
+<l>*         max_index := max_index - 20</l>
+<l>*         tuple_gen_const (|Indices|, max_index, Newtuple)</l>
+<l>*         tuple_find (sgn(Indices - Newtuple), 1, Indices1)</l>
+<l>*         tuple_select (Rows, Indices1, Rows)</l>
+<l>*         tuple_select (Columns, Indices1, Columns)</l>
+<l>    endif</l>
+<c></c>
+<l>    corner_row := mean(Rows)</l>
+<l>    corner_col := mean(Columns)</l>
+<l>catch (Exception)</l>
+<l>endtry</l>
+<c></c>
+<l>return ()</l>
+</body>
+<docu id="get_pantograph_corner_COPY_1">
+<parameters>
+<parameter id="corner_col"/>
+<parameter id="corner_row"/>
+<parameter id="image"/>
+<parameter id="params"/>
+<parameter id="select"/>
+</parameters>
+</docu>
+</procedure>
+</hdevelop>

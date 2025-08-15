@@ -34,84 +34,84 @@ AlgorithmOperateModul::~AlgorithmOperateModul()
 
 void AlgorithmOperateModul::runAlgorithmCallBack(QString imageFL0Path, QString imageFR0Path, QString imageFC0Path,
 	QString imageBL0Path, QString imageBR0Path, QString imageBC0Path, QString imageFL1Path,QString imageFR1Path, 
-	QString imageFC1Path, QString imageBL1Path, QString imageBR1Path,QString imageBC1Path, QVector<float> &resultDate)
+	QString imageFC1Path, QString imageBL1Path, QString imageBR1Path,QString imageBC1Path, QString m_strTrainNumber,QVector<float> &resultDate)
 {
 	try
 	{
-		run_FL_0_AlgorithmCallBack(imageFL0Path, resultDate);
+		run_FL_0_AlgorithmCallBack(imageFL0Path, m_strTrainNumber,resultDate);
 	}
 	catch (...){ m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FL_0执行出错")); }
 
 	try
 	{
-		run_FR_0_AlgorithmCallBack(imageFR0Path, resultDate);
+		run_FR_0_AlgorithmCallBack(imageFR0Path, m_strTrainNumber, resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FR_0执行出错")); }
 
 	try
 	{
-		run_FC_0_AlgorithmCallBack(imageFC0Path, resultDate);
+		run_FC_0_AlgorithmCallBack(imageFC0Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FC_0执行出错")); }
 
 	try
 	{
-		run_BL_0_AlgorithmCallBack(imageBL0Path, resultDate);
+		run_BL_0_AlgorithmCallBack(imageBL0Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BL_0执行出错")); }
 
 	try
 	{
-		run_BR_0_AlgorithmCallBack(imageBR0Path, resultDate);
+		run_BR_0_AlgorithmCallBack(imageBR0Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BR_0执行出错")); }
 
 	try
 	{
-		run_BC_0_AlgorithmCallBack(imageBC0Path, resultDate);
+		run_BC_0_AlgorithmCallBack(imageBC0Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BC_0执行出错")); }
 
 	try
 	{
-		run_FL_1_AlgorithmCallBack(imageFL1Path, resultDate);
+		run_FL_1_AlgorithmCallBack(imageFL1Path, m_strTrainNumber,resultDate);
 	}
 	catch (...){ m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FL_1执行出错")); }
 
 	try
 	{
-		run_FR_1_AlgorithmCallBack(imageFR1Path, resultDate);
+		run_FR_1_AlgorithmCallBack(imageFR1Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FR_1执行出错")); }
 
 	try
 	{
-		run_FC_1_AlgorithmCallBack(imageFC1Path, resultDate);
+		run_FC_1_AlgorithmCallBack(imageFC1Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法FC_1执行出错")); }
 
 	try
 	{
-		run_BL_1_AlgorithmCallBack(imageBL1Path, resultDate);
+		run_BL_1_AlgorithmCallBack(imageBL1Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BL_1执行出错")); }
 
 	try
 	{
-		run_BR_1_AlgorithmCallBack(imageBR1Path, resultDate);
+		run_BR_1_AlgorithmCallBack(imageBR1Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BR_1执行出错")); }
 
 	try
 	{
-		run_BC_1_AlgorithmCallBack(imageBC1Path, resultDate);
+		run_BC_1_AlgorithmCallBack(imageBC1Path, m_strTrainNumber,resultDate);
 	}
 	catch (...) { m_pLogHelper->writeError("AlgorithmErr", QStringLiteral("算法BC_1执行出错")); }
 
 }
 
 
-void AlgorithmOperateModul::run_FL_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_FL_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -128,6 +128,9 @@ void AlgorithmOperateModul::run_FL_0_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -162,7 +165,7 @@ void AlgorithmOperateModul::run_FL_0_AlgorithmCallBack(QString imagePath, QVecto
 
 }
 
-void AlgorithmOperateModul::run_FR_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_FR_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -179,6 +182,9 @@ void AlgorithmOperateModul::run_FR_0_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -212,7 +218,7 @@ void AlgorithmOperateModul::run_FR_0_AlgorithmCallBack(QString imagePath, QVecto
 	}
 }
 
-void AlgorithmOperateModul::run_FC_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_FC_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -268,7 +274,7 @@ void AlgorithmOperateModul::run_FC_0_AlgorithmCallBack(QString imagePath, QVecto
 	}
 }
 
-void AlgorithmOperateModul::run_BL_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_BL_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -285,6 +291,9 @@ void AlgorithmOperateModul::run_BL_0_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -320,7 +329,7 @@ void AlgorithmOperateModul::run_BL_0_AlgorithmCallBack(QString imagePath, QVecto
 
 }
 
-void AlgorithmOperateModul::run_BR_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_BR_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -337,6 +346,9 @@ void AlgorithmOperateModul::run_BR_0_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -372,7 +384,7 @@ void AlgorithmOperateModul::run_BR_0_AlgorithmCallBack(QString imagePath, QVecto
 
 }
 
-void AlgorithmOperateModul::run_BC_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_BC_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -429,7 +441,7 @@ void AlgorithmOperateModul::run_BC_0_AlgorithmCallBack(QString imagePath, QVecto
 
 }
 
-void AlgorithmOperateModul::run_FL_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_FL_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -446,6 +458,9 @@ void AlgorithmOperateModul::run_FL_1_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -480,7 +495,7 @@ void AlgorithmOperateModul::run_FL_1_AlgorithmCallBack(QString imagePath, QVecto
 
 }
 
-void AlgorithmOperateModul::run_FR_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_FR_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -497,6 +512,9 @@ void AlgorithmOperateModul::run_FR_1_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -530,7 +548,7 @@ void AlgorithmOperateModul::run_FR_1_AlgorithmCallBack(QString imagePath, QVecto
 	}
 }
 
-void AlgorithmOperateModul::run_FC_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_FC_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -586,7 +604,7 @@ void AlgorithmOperateModul::run_FC_1_AlgorithmCallBack(QString imagePath, QVecto
 	}
 }
 
-void AlgorithmOperateModul::run_BL_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_BL_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -603,6 +621,9 @@ void AlgorithmOperateModul::run_BL_1_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -636,7 +657,7 @@ void AlgorithmOperateModul::run_BL_1_AlgorithmCallBack(QString imagePath, QVecto
 	}
 }
 
-void AlgorithmOperateModul::run_BR_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_BR_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());
@@ -653,6 +674,9 @@ void AlgorithmOperateModul::run_BR_1_AlgorithmCallBack(QString imagePath, QVecto
 	m_pProcedure->LoadProcedure(*m_pHProgram, "do_pantograph_process");
 	HDevProcedureCall call = m_pProcedure->CreateCall();
 	call.SetInputIconicParamObject("Image", srcImage);
+	HTuple hv_TrainNumber;
+	hv_TrainNumber = m_strTrainNumber.toStdString().c_str();
+	call.SetInputCtrlParamTuple("TrainNumber", hv_TrainNumber);
 	call.Execute();
 	HObject out_image;
 	HTuple minThick;
@@ -686,7 +710,7 @@ void AlgorithmOperateModul::run_BR_1_AlgorithmCallBack(QString imagePath, QVecto
 	}
 }
 
-void AlgorithmOperateModul::run_BC_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate)
+void AlgorithmOperateModul::run_BC_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate)
 {
 	//具体算法实施
 	QFileInfo fileInfo(imagePath.toStdString().c_str());

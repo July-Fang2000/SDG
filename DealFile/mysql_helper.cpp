@@ -100,6 +100,36 @@ bool MySqlHelper::readSqlValue(QString sheetName, QString key, QString &value)
 
 }
 
+bool MySqlHelper::readSqlAllValue(QString sheetName, QString key, QStringList &value, QString filter)
+{
+	try
+	{
+		QSqlQuery query;
+		if ("" != filter)
+		{
+			filter = " where " + filter;
+		}
+		QString filters = "select *from " + sheetName + filter;
+		if (!query.exec(filters))
+		{
+			return false;
+		}
+		int nCount = query.size();
+		for (size_t i = 0; i < nCount; i++)
+		{
+			query.seek(i);
+			value << query.value(key).toString();
+
+		}
+		return true;
+	}
+	catch (...)
+	{
+		return false;
+	}
+}
+
+
 bool MySqlHelper::updataValue(QString sheetName, QStringList key, QStringList value)
 {
 	if (NULL == m_pModel)

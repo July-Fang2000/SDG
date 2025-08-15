@@ -23,21 +23,21 @@ public:
 	virtual void runAlgorithmCallBack(QString imageFL0Path,QString imageFR0Path,QString imageFC0Path,
 		QString imageBL0Path, QString imageBR0Path, QString imageBC0Path, QString imageFL1Path, 
 		QString imageFR1Path, QString imageFC1Path,QString imageBL1Path, QString imageBR1Path, 
-		QString imageBC1Path, QVector<float> &resultDate);
+		QString imageBC1Path, QString m_strTrainNumber,QVector<float> &resultDate);
 
 private:
-	void run_FL_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FR_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FC_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BL_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BR_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BC_0_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FL_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FR_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_FC_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BL_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BR_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
-	void run_BC_1_AlgorithmCallBack(QString imagePath, QVector<float> &resultDate);
+	void run_FL_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber,QVector<float> &resultDate);
+	void run_FR_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_FC_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_BL_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_BR_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_BC_0_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_FL_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_FR_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_FC_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_BL_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_BR_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
+	void run_BC_1_AlgorithmCallBack(QString imagePath, QString m_strTrainNumber, QVector<float> &resultDate);
 
 private:
 	HDevProgram *m_pHProgram = NULL;
